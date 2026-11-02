@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jokes · Football App</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; background: #111; color: #f3f6fb; }
+    body { margin: 0; min-height: 100vh; padding: 24px; box-sizing: border-box; }
+    main { width: min(760px, 100%); margin: 6vh auto; }
+    a { color: #8df0c2; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .eyebrow { color: #70ddb0; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: .35rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+    .intro { color: #aab6ca; line-height: 1.6; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 20px; }
+    button { min-height: 46px; border: 1px solid #3a4962; border-radius: 10px; padding: 0 14px; background: #1c2638; color: #f3f6fb; font: inherit; }
+    button { background: #67d5a4; color: #102219; border-color: #67d5a4; font-weight: 700; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #8df0c2; outline-offset: 3px; }
+    .joke-card { min-height: 180px; padding: clamp(22px, 5vw, 38px); border: 1px solid #303b50; border-top: 3px solid #67d5a4; border-radius: 16px; background: linear-gradient(145deg, #1c2638, #151b28); box-shadow: 0 18px 44px #0005; }
+    .joke-meta { color: #70ddb0; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .joke-text { font-size: clamp(1.2rem, 3vw, 1.65rem); line-height: 1.55; white-space: pre-line; }
+    .delivery { margin-top: 18px; color: #8df0c2; }
+    .status { min-height: 1.4em; color: #aab6ca; }
+    footer { margin-top: 28px; color: #7d8ba1; font-size: .82rem; }
+    @media (prefers-reduced-motion: no-preference) { button { transition: transform .15s ease, filter .15s ease; } button:hover { transform: translateY(-1px); filter: brightness(1.05); } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Back to Soccer Matches</a>
+    <p class="eyebrow">A little break</p>
+    <h1>Joke corner</h1>
+    <p class="intro">Get a random joke. The punchline appears underneath the setup.</p>
+
+    <div class="controls">
+      <button id="getJoke" type="button">Tell me a joke</button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <article id="joke" class="joke-card" aria-live="polite">
+      <p class="joke-meta">Ready when you are</p>
+      <p class="joke-text">Press “Tell me a joke” to get started.</p>
+    </article>
+    <footer>Jokes provided by <a href="https://official-joke-api.appspot.com/random_joke" target="_blank" rel="noopener noreferrer">Official Joke API</a>.</footer>
+  </main>
+  <script src="/jokes.js"></script>
+</body>
+</html>

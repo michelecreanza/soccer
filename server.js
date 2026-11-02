@@ -7,6 +7,43 @@ const app = express();
 
 app.use(cors());
 
+const API_PAGE_SIZE = 500;
+const PERSON_MATCH_PAGE_SIZE = 100;
+
+async function fetchAllPages(endpoint, collectionName, pageSize = API_PAGE_SIZE) {
+  let offset = 0;
+  let firstPage = null;
+  let expectedCount = null;
+  const collected = [];
+
+  while (true) {
+    const pageUrl = new URL(endpoint);
+    pageUrl.searchParams.set("limit", String(pageSize));
+    if (offset > 0) pageUrl.searchParams.set("offset", String(offset));
+    const response = await fetch(pageUrl, {
+      headers: { "X-Auth-Token": process.env.API_KEY }
+    });
+    const page = await response.json();
+    if (!response.ok) return { status: response.status, data: page };
+
+    if (!firstPage) firstPage = page;
+    const pageItems = Array.isArray(page[collectionName]) ? page[collectionName] : [];
+    if (expectedCount === null) {
+      const count = page.resultSet?.count ?? page.count;
+      expectedCount = Number.isFinite(Number(count)) ? Number(count) : null;
+    }
+    collected.push(...pageItems);
+    if (!pageItems.length || (expectedCount !== null && collected.length >= expectedCount)) break;
+    offset += pageItems.length;
+  }
+
+  firstPage[collectionName] = collected;
+  firstPage.filters = { ...firstPage.filters, limit: pageSize, offset: 0 };
+  if (firstPage.resultSet) firstPage.resultSet.count = collected.length;
+  if (collectionName === "teams") firstPage.count = collected.length;
+  return { status: 200, data: firstPage };
+}
+
 // 👇 serve app.js as static file (optional but recommended)
 app.get("/app.js", (req, res) => {
   res.sendFile(path.join(__dirname, "app.js"));
@@ -17,20 +54,147 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+app.get("/jokes", (req, res) => {
+  res.sendFile(path.join(__dirname, "jokes.html"));
+});
+
+app.get("/jokes.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "jokes.js"));
+});
+
+app.get("/qr-code", (req, res) => {
+  res.sendFile(path.join(__dirname, "qr-code.html"));
+});
+
+app.get("/qr-code.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "qr-code.js"));
+});
+
+app.get("/api-directory", (req, res) => {
+  res.sendFile(path.join(__dirname, "api-directory.html"));
+});
+
+app.get("/api-directory.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "api-directory.js"));
+});
+
+app.get("/api/apis-guru", async (req, res) => {
+  try {
+    const response = await fetch("https://api.apis.guru/v2/list.json");
+    const data = await response.json();
+    if (!response.ok) return res.status(response.status).json(data);
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not load the APIs.guru directory.", message: err.message });
+  }
+});
+
+app.get("/api/jokes", async (req, res) => {
+  try {
+    const response = await fetch("https://official-joke-api.appspot.com/random_joke");
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status || 502).json(data);
+    }
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not reach Official Joke API.", message: err.message });
+  }
+});
+
+
+
+app.get("/trivia", (req, res) => {
+  res.sendFile(path.join(__dirname, "trivia.html"));
+});
+
+app.get("/trivia.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "trivia.js"));
+});
+
+app.get("/api/trivia", async (req, res) => {
+  const amount = Math.min(50, Math.max(1, Number.parseInt(req.query.amount, 10) || 10));
+  const difficulty = ["easy", "medium", "hard"].includes(req.query.difficulty) ? req.query.difficulty : "easy";
+
+  try {
+    const url = new URL("https://opentdb.com/api.php");
+    url.searchParams.set("amount", String(amount));
+    url.searchParams.set("category", "17");
+    url.searchParams.set("difficulty", difficulty);
+    const response = await fetch(url);
+    const data = await response.json();
+    if (!response.ok || data.response_code !== 0) {
+      return res.status(response.ok ? 502 : response.status).json(data);
+    }
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not reach Open Trivia Database.", message: err.message });
+  }
+});
+
+
 // API route
 app.get("/api/matches", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/teams/109/matches",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
+    const result = await fetchAllPages("https://api.football-data.org/v4/teams/109/matches", "matches");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
-    const data = await response.json();
-    res.json(data);
+// Matches in which Teun Koopmeiners scored (the API filters by event type).
+app.get("/api/person/7693/goal-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages(
+      "https://api.football-data.org/v4/persons/7693/matches?e=GOAL",
+      "matches",
+      PERSON_MATCH_PAGE_SIZE
+    );
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/person/7693/matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages(
+      "https://api.football-data.org/v4/persons/7693/matches",
+      "matches",
+      PERSON_MATCH_PAGE_SIZE
+    );
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/person/7693/sub-out-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages(
+      "https://api.football-data.org/v4/persons/7693/matches?e=SUB_OUT",
+      "matches",
+      PERSON_MATCH_PAGE_SIZE
+    );
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/person/:personId/all-matches", async (req, res) => {
+  const personId = req.params.personId;
+  if (!/^\d+$/.test(personId)) {
+    return res.status(400).json({ error: "Person ID must be numeric." });
+  }
+  try {
+    const result = await fetchAllPages(
+      `https://api.football-data.org/v4/persons/${personId}/matches`,
+      "matches",
+      PERSON_MATCH_PAGE_SIZE
+    );
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -67,6 +231,14 @@ app.get("/api/standings", async (req, res) => {
 
 
 
+app.get("/api/sa-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/SA/matches", "matches");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 
 
@@ -74,17 +246,8 @@ app.get("/api/live", async (req, res) => {
   try {
     const teamId = req.params.id;
 
-    const response = await fetch(
-      `https://api.football-data.org/v4/matches`,
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/matches", "matches");
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -97,17 +260,8 @@ app.get("/api/live", async (req, res) => {
 
 app.get("/api/scorers", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/competitions/SA/scorers",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/SA/scorers", "scorers");
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -116,17 +270,8 @@ app.get("/api/scorers", async (req, res) => {
 
 app.get("/api/cl-matches", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/competitions/CL/matches",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/CL/matches", "matches");
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -137,18 +282,8 @@ app.get("/api/cl-matches", async (req, res) => {
 
 app.get("/api/wc", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/competitions/WC/matches",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/WC/matches", "matches");
+    res.status(result.status).json(result.data);
 
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -203,17 +338,8 @@ app.get("/api/cl-standings", async (req, res) => {
 
 app.get("/api/cl-scorers", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/competitions/CL/scorers",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/CL/scorers", "scorers");
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -228,17 +354,8 @@ app.get("/api/cl-scorers", async (req, res) => {
 
 app.get("/api/wc-scorers", async (req, res) => {
   try {
-    const response = await fetch(
-      "https://api.football-data.org/v4/competitions/WC/scorers",
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
-    );
-
-    const data = await response.json();
-    res.json(data);
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/WC/scorers", "scorers");
+    res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -272,21 +389,116 @@ app.get("/api/team/:id", async (req, res) => {
 
 app.get("/api/all-teams", async (req, res) => {
   try {
-    const limit = 700;
-    const offset = req.query.offset || 0;
+    const result = await fetchAllPages("https://api.football-data.org/v4/teams", "teams");
+    res.status(result.status).json(result.data);
 
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/competitions/BL1/teams", async (req, res) => {
+  try {
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/BL1/teams", "teams");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/competition-teams/:code", async (req, res) => {
+  const supportedCompetitions = new Set(["SA", "PD", "PL", "FL1"]);
+  const code = req.params.code.toUpperCase();
+  if (!supportedCompetitions.has(code)) {
+    return res.status(400).json({ error: "Unsupported competition code." });
+  }
+  try {
+    const result = await fetchAllPages(`https://api.football-data.org/v4/competitions/${code}/teams`, "teams");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/competition/:code/:resource", async (req, res) => {
+  const competitions = new Set(["WC", "PL", "BSA", "DED", "ELC", "CL", "PD", "SA", "EC", "PPL", "FL1", "CLI", "BL1", "EL"]);
+  const resources = new Set(["matches", "standings", "scorers"]);
+  const code = req.params.code.toUpperCase();
+  const resource = req.params.resource.toLowerCase();
+  if (!competitions.has(code) || !resources.has(resource)) {
+    return res.status(400).json({ error: "Unsupported competition or resource." });
+  }
+  try {
+    if (resource === "matches" || resource === "scorers") {
+      const result = await fetchAllPages(
+        `https://api.football-data.org/v4/competitions/${code}/${resource}`,
+        resource
+      );
+      return res.status(result.status).json(result.data);
+    }
+    const suffix = resource === "standings" ? "?standingType=TOTAL" : "";
     const response = await fetch(
-      `https://api.football-data.org/v4/teams?limit=${limit}&offset=${offset}`,
-      {
-        headers: {
-          "X-Auth-Token": process.env.API_KEY
-        }
-      }
+      `https://api.football-data.org/v4/competitions/${code}/${resource}${suffix}`,
+      { headers: { "X-Auth-Token": process.env.API_KEY } }
     );
-
     const data = await response.json();
+    if (!response.ok) return res.status(response.status).json(data);
     res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
+app.get("/api/team-lookup", async (req, res) => {
+  const code = String(req.query.competition || "").toUpperCase();
+  const searchName = String(req.query.name || "").trim();
+  const supportedCompetitions = new Set(["SA", "BL1", "PD", "PL", "FL1"]);
+  if (!supportedCompetitions.has(code) || !searchName) {
+    return res.status(400).json({ error: "Provide a supported competition and team name." });
+  }
+
+  const normalize = value => String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  try {
+    const result = await fetchAllPages(
+      `https://api.football-data.org/v4/competitions/${code}/teams`,
+      "teams"
+    );
+    if (result.status !== 200) return res.status(result.status).json(result.data);
+
+    const term = normalize(searchName);
+    const team = (result.data.teams || []).find(item =>
+      [item.name, item.shortName].some(value => normalize(value) === term || normalize(value).includes(term))
+    );
+    if (!team) return res.status(404).json({ error: `Could not find ${searchName} in ${code} team data.` });
+
+    const teamResponse = await fetch(
+      `https://api.football-data.org/v4/teams/${team.id}`,
+      { headers: { "X-Auth-Token": process.env.API_KEY } }
+    );
+    const teamData = await teamResponse.json();
+    if (!teamResponse.ok) return res.status(teamResponse.status).json(teamData);
+    res.json(teamData);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/trends", async (req, res) => {
+  try {
+    const date = req.query.date || "2026-12-06";
+    const response = await fetch(
+      `https://api.football-data.org/v4/trends/?date=${encodeURIComponent(date)}`,
+      { headers: { "X-Auth-Token": process.env.API_KEY } }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -342,10 +554,95 @@ app.get("/api/team/Liverpool/:id", async (req, res) => {
 app.get("/api/player/:id", async (req, res) => {
   try {
     const id = req.params.id;
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "Player ID must be numeric." });
+    }
 
     const response = await fetch(
-      "http://api.football-data.org/v4/persons/9554",
-     
+      `https://api.football-data.org/v4/persons/${id}`,
+      {
+        headers: {
+          "X-Auth-Token": process.env.API_KEY
+        }
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+    res.json(data);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+
+
+
+
+app.get("/api/pl-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/PL/matches", "matches");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+
+
+
+app.get("/api/ec-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/EC/matches", "matches");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/el-matches", async (req, res) => {
+  try {
+    const result = await fetchAllPages("https://api.football-data.org/v4/competitions/EL/matches", "matches");
+    res.status(result.status).json(result.data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+app.get("/api/ec-standings", async (req, res) => {
+  try {
+    const response = await fetch(
+      "https://api.football-data.org/v4/competitions/EC/standings?standingType=TOTAL",
+      {
+        headers: {
+          "X-Auth-Token": process.env.API_KEY
+        
+        }
+      }
+    );
+
+    const data = await response.json();
+    res.json(data);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+app.get("/api/plstandings", async (req, res) => {
+  try {
+    const response = await fetch(
+      "https://api.football-data.org/v4/competitions/PL/standings?standingType=TOTAL",
       {
         headers: {
           "X-Auth-Token": process.env.API_KEY
@@ -355,7 +652,50 @@ app.get("/api/player/:id", async (req, res) => {
 
     const data = await response.json();
     res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
+app.get("/api/pd-standings", async (req, res) => {
+  try {
+    const response = await fetch(
+      "https://api.football-data.org/v4/competitions/PD/standings?standingType=TOTAL",
+      {
+        headers: {
+          "X-Auth-Token": process.env.API_KEY
+        }
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/areas/:id", async (req, res) => {
+  try {
+    const areaId = req.params.id;
+    if (!/^\d+$/.test(areaId)) {
+      return res.status(400).json({ error: "Area ID must be numeric." });
+    }
+
+    const response = await fetch(`https://api.football-data.org/v4/areas/${areaId}`, {
+      headers: {
+        "X-Auth-Token": process.env.API_KEY
+      }
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+    res.json(data);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
