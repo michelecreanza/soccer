@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human Gene Lookup · Soccer App</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; background: #111; color: #f3f6fb; }
+    body { margin: 0; min-height: 100vh; padding: 24px; box-sizing: border-box; }
+    main { width: min(1000px, 100%); margin: 5vh auto; }
+    a { color: #8df0c2; text-decoration: none; } a:hover { text-decoration: underline; }
+    h1 { margin: .5rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+    .intro, .note, footer { color: #aab6ca; line-height: 1.6; }
+    form { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+    input, button { min-height: 46px; box-sizing: border-box; border: 1px solid #3a4962; border-radius: 10px; padding: 0 14px; font: inherit; }
+    input { flex: 1 1 280px; background: #1c2638; color: #f3f6fb; } button { background: #67d5a4; color: #102219; border-color: #67d5a4; font-weight: 700; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 2px solid #8df0c2; outline-offset: 3px; }
+    .status { min-height: 1.4em; color: #aab6ca; }
+    #results { display: grid; gap: 12px; }
+    .gene { padding: 18px; border: 1px solid #303b50; border-left: 3px solid #67d5a4; border-radius: 12px; background: #1a2332; }
+    .gene h2 { margin: 0; font-size: 1.15rem; }
+    .gene p { margin: 8px 0 0; color: #c5cede; line-height: 1.5; }
+    .gene-meta { color: #aab6ca !important; font-size: .9rem; }
+    footer { margin-top: 24px; font-size: .82rem; }
+    @media (max-width: 560px) { body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Back to Soccer Matches</a>
+    <h1>Human gene lookup</h1>
+    <p class="intro">Search gene symbols, names, or descriptions in NCBI’s human gene reference data.</p>
+    <form id="searchForm">
+      <input id="terms" name="terms" minlength="2" maxlength="100" required placeholder="Gene symbol or name (e.g. SF)" aria-label="Gene symbol or name">
+      <button id="searchButton" type="submit">Search genes</button>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite">Enter at least two characters to search.</p>
+    <section id="results" aria-label="Gene search results"></section>
+    <p class="note">This is reference data about human genes, not a test of an individual’s DNA or a source of medical advice.</p>
+    <footer>Gene records from <a href="https://clinicaltables.nlm.nih.gov/apidoc/ncbi_genes/v3/doc.html" target="_blank" rel="noopener noreferrer">NLM Clinical Table Search Service</a>, sourced from NCBI Gene. Data is provided as is.</footer>
+  </main>
+  <script src="/gene-lookup.js"></script>
+</body>
+</html>

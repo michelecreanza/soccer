@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Currency Converter · Soccer App</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; background: #111; color: #f3f6fb; }
+    body { margin: 0; min-height: 100vh; padding: 24px; box-sizing: border-box; }
+    main { width: min(720px, 100%); margin: 7vh auto; }
+    a { color: #8df0c2; text-decoration: none; } a:hover { text-decoration: underline; }
+    h1 { margin: .5rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+    .intro, footer { color: #aab6ca; line-height: 1.6; }
+    .converter { margin-top: 28px; padding: clamp(20px, 5vw, 36px); border: 1px solid #303b50; border-top: 3px solid #67d5a4; border-radius: 16px; background: #1a2332; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    label { display: grid; gap: 7px; color: #aab6ca; font-size: .9rem; }
+    input, select, button { min-height: 48px; box-sizing: border-box; border: 1px solid #3a4962; border-radius: 10px; padding: 0 14px; background: #1c2638; color: #f3f6fb; font: inherit; }
+    button { grid-column: 1 / -1; background: #67d5a4; color: #102219; border-color: #67d5a4; font-weight: 700; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 2px solid #8df0c2; outline-offset: 3px; }
+    #status { min-height: 1.4em; color: #aab6ca; }
+    #converted { margin: 20px 0 8px; font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700; color: #8df0c2; overflow-wrap: anywhere; }
+    #rate { color: #aab6ca; }
+    footer { margin-top: 26px; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">← Back to Soccer Matches</a>
+    <h1>Currency converter</h1>
+    <p class="intro">Convert an amount using the latest rates available from ExchangeRate-API.</p>
+    <section class="converter">
+      <form id="convertForm">
+        <label>Amount<input id="amount" type="number" min="0" step="any" value="1" required></label>
+        <label>From<select id="fromCurrency" required><option value="USD">USD</option></select></label>
+        <label>To<select id="toCurrency" required><option value="EUR">EUR</option></select></label>
+        <button id="convertButton" type="submit">Convert</button>
+      </form>
+      <p id="status" role="status" aria-live="polite">Loading currencies…</p>
+      <p id="converted" aria-live="polite"></p>
+      <p id="rate"></p>
+    </section>
+    <footer>Rates by <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a>. Rates are indicative and may be updated periodically.</footer>
+  </main>
+  <script src="/currency-converter.js"></script>
+</body>
+</html>
