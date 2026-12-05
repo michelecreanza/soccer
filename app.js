@@ -385,6 +385,11 @@ function renderCompetitionStandings(data, container) {
   container.append(table);
 }
 
+function serieAStandingsEndpoint() {
+  const isLocal = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+  return isLocal ? "/api/standings" : "/.netlify/functions/sa-standings";
+}
+
 function loadCompetitionResource(code, resource) {
   const container = $("#matches");
   const competitionNames = {
@@ -396,7 +401,10 @@ function loadCompetitionResource(code, resource) {
   const name = competitionNames[code] || code;
   container.empty().append($("<p></p>").text(`Loading ${name} ${resource}…`));
 
-  $.get(`/api/competition/${code}/${resource}`)
+  const endpoint = code === "SA" && resource === "standings"
+    ? serieAStandingsEndpoint()
+    : `/api/competition/${code}/${resource}`;
+  $.get(endpoint)
     .done(function (data) {
       if (resource === "matches") {
         renderCompetitionMatches(data, container, `${name} matches`);
@@ -803,9 +811,9 @@ $(document).ready(function () {
 
   $("#loadPersonMatches").on("click", function () {
     const container = $("#matches");
-    container.empty().append("<p>Loading Teun Koopmeiners’s match history…</p>");
+    container.empty().append("<p>Loading Kerim Alajbegović’s match history…</p>");
 
-    $.get("/api/person/7693/matches")
+    $.get("/api/person/272213/matches")
       .done(function (data) {
         renderCompetitionMatches(data, container, `${data.person?.name || "Player"} — match history`);
 
@@ -882,11 +890,11 @@ $(document).ready(function () {
 
   $("#loadSubOutMatches").on("click", function () {
     const container = $("#matches");
-    container.empty().append("<p>Loading Teun Koopmeiners’s subbed-off matches…</p>");
+    container.empty().append("<p>Loading Kerim Alajbegović’s subbed-off matches…</p>");
 
-    $.get("/api/person/7693/sub-out-matches")
+    $.get("/api/person/272213/sub-out-matches")
       .done(function (data) {
-        renderCompetitionMatches(data, container, `Teun Koopmeiners — substituted-off matches`);
+        renderCompetitionMatches(data, container, `Kerim Alajbegović — substituted-off matches`);
         if (data.person) {
           const profile = $("<article class='card scorer-competition player-profile-panel'></article>");
           profile.append($('<p class="scorer-eyebrow"></p>').text("PLAYER · EVENT FILTER: SUB_OUT"));
@@ -1031,9 +1039,9 @@ $(document).ready(function () {
 $(document).ready(function () {
   $("#loadGoalMatches").on("click", function () {
     const container = $("#matches");
-    container.empty().append("<p>Loading Teun Koopmeiners’s goal matches…</p>");
+    container.empty().append("<p>LoadingKerim Alajbegović’s goal matches…</p>");
 
-    $.get("/api/person/7693/goal-matches")
+    $.get("/api/person/272213/goal-matches")
       .done(function (data) {
         renderCompetitionMatches(data, container, `${data.person?.name || "Player"} goal matches`);
 
@@ -1123,7 +1131,7 @@ $(document).ready(function () {
     console.log("LOAD STANDINGS");
   
     $.ajax({
-      url: "http://localhost:3000/api/standings",
+      url: serieAStandingsEndpoint(),
       type: "GET"
     })
     .done(function (data) {
@@ -1428,9 +1436,9 @@ $(document).ready(function () {
 
 
 $("#btnPlayer").on("click", function () {
-  const playerId = 7693;
+  const playerId = 272213;
   const container = $("#matches");
-  container.empty().append("<p>Loading Teun Koopmeiners’s profile…</p>");
+  container.empty().append("<p>Loading Kerim Alajbegović’s profile…</p>");
 
   $.get(`/api/player/${playerId}`)
     .done(function (data) {
