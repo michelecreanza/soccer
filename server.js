@@ -168,7 +168,42 @@ app.get("/api/apis-guru", async (req, res) => {
     const response = await fetch("https://api.apis.guru/v2/list.json");
     const data = await response.json();
     if (!response.ok) return res.status(response.status).json(data);
-    res.json(data);
+
+    // The source catalog includes full OpenAPI documents and exceeds Netlify's
+    // function response limit. The directory UI only needs compact metadata.
+    const catalog = {};
+    for (const [id, api] of Object.entries(data)) {
+      const versions = api.versions || {};
+      const version = api.preferred && versions[api.preferred]
+        ? api.preferred
+        : Object.keys(versions).sort().at(-1);
+      const entry = versions[version] || {};
+      const sourceInfo = entry.info || {};
+      if (!Object.keys(sourceInfo).length) continue;
+
+      catalog[id] = {
+        preferred: version,
+        versions: {
+          [version]: {
+            info: {
+              title: String(sourceInfo.title || id).slice(0, 180),
+              description: String(sourceInfo.description || "").slice(0, 240),
+              termsOfService: String(sourceInfo.termsOfService || "").slice(0, 240),
+              contact: {
+                name: String(sourceInfo.contact?.name || "").slice(0, 120),
+                email: String(sourceInfo.contact?.email || "").slice(0, 160)
+              },
+              license: {
+                name: String(sourceInfo.license?.name || "").slice(0, 120)
+              }
+            },
+            swaggerUrl: String(entry.swaggerUrl || "").slice(0, 400)
+          }
+        }
+      };
+    }
+
+    res.json(catalog);
   } catch (err) {
     res.status(502).json({ error: "Could not load the APIs.guru directory.", message: err.message });
   }
