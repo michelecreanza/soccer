@@ -176,14 +176,24 @@ app.get("/api/apis-guru", async (req, res) => {
 
 app.get("/api/jokes", async (req, res) => {
   try {
-    const response = await fetch("https://official-joke-api.appspot.com/random_joke");
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status || 502).json(data);
+    const response = await fetch("https://v2.jokeapi.dev/joke/Any?type=twopart&safe-mode");
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.includes("application/json")) {
+      return res.status(502).json({ error: "The joke service is temporarily unavailable." });
     }
-    res.json(data);
-  } catch (err) {
-    res.status(502).json({ error: "Could not reach Official Joke API.", message: err.message });
+
+    const joke = await response.json();
+    if (joke.error || typeof joke.setup !== "string" || typeof joke.delivery !== "string") {
+      return res.status(502).json({ error: "The joke service did not return a usable joke." });
+    }
+
+    res.json({
+      type: joke.category || "Random joke",
+      setup: joke.setup,
+      punchline: joke.delivery
+    });
+  } catch {
+    res.status(502).json({ error: "Could not reach the joke service." });
   }
 });
 
