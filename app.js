@@ -385,11 +385,6 @@ function renderCompetitionStandings(data, container) {
   container.append(table);
 }
 
-function serieAStandingsEndpoint() {
-  const isLocal = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
-  return isLocal ? "/api/standings" : "/.netlify/functions/sa-standings";
-}
-
 function loadCompetitionResource(code, resource) {
   const container = $("#matches");
   const competitionNames = {
@@ -401,9 +396,7 @@ function loadCompetitionResource(code, resource) {
   const name = competitionNames[code] || code;
   container.empty().append($("<p></p>").text(`Loading ${name} ${resource}…`));
 
-  const endpoint = code === "SA" && resource === "standings"
-    ? serieAStandingsEndpoint()
-    : `/api/competition/${code}/${resource}`;
+  const endpoint = `/api/competition/${code}/${resource}`;
   $.get(endpoint)
     .done(function (data) {
       if (resource === "matches") {
@@ -1081,7 +1074,7 @@ $(document).ready(function () {
       console.log("CLICKED");
   
       $.ajax({
-        url: "http://localhost:3000/api/matches",
+        url: "/api/matches",
         type: "GET"
       })
     
@@ -1131,7 +1124,7 @@ $(document).ready(function () {
     console.log("LOAD STANDINGS");
   
     $.ajax({
-      url: serieAStandingsEndpoint(),
+      url: "/api/standings",
       type: "GET"
     })
     .done(function (data) {
@@ -1212,7 +1205,7 @@ $(document).ready(function () {
       console.log("CLICKED");
   
       $.ajax({
-        url: "http://localhost:3000/api/scorers",
+      url: "/api/scorers",
         type: "GET"
       })
     
@@ -1384,7 +1377,7 @@ $(document).ready(function () {
     console.log("CLICKED");
 
     $.ajax({
-      url: "http://localhost:3000/api/cl-scorers",
+      url: "/api/cl-scorers",
       type: "GET"
     })
   
@@ -1412,7 +1405,7 @@ $(document).ready(function () {
     console.log("CLICKED");
 
     $.ajax({
-      url: "http://localhost:3000/api/wc-scorers",
+      url: "/api/wc-scorers",
       type: "GET"
     })
   
@@ -1706,7 +1699,7 @@ $("#EuropaStandings").on("click", function () {
     console.log("LOAD STANDINGS");
   
     $.ajax({
-      url: "http://localhost:3000/api/plstandings",
+      url: "/api/plstandings",
       type: "GET"
     })
     .done(function (data) {

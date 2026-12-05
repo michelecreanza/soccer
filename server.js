@@ -78,6 +78,91 @@ app.get("/api-directory.js", (req, res) => {
   res.sendFile(path.join(__dirname, "api-directory.js"));
 });
 
+app.get("/gene-lookup", (req, res) => {
+  res.sendFile(path.join(__dirname, "gene-lookup.html"));
+});
+
+app.get("/gene-lookup.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "gene-lookup.js"));
+});
+
+app.get("/api/gene-search", async (req, res) => {
+  const terms = typeof req.query.terms === "string" ? req.query.terms.trim() : "";
+  if (terms.length < 2 || terms.length > 100) {
+    return res.status(400).json({ error: "Enter 2 to 100 characters to search." });
+  }
+
+  try {
+    const url = new URL("https://clinicaltables.nlm.nih.gov/api/ncbi_genes/v3/search");
+    url.searchParams.set("terms", terms);
+    url.searchParams.set("count", "30");
+    url.searchParams.set("df", "chromosome,Symbol,description,type_of_gene");
+    url.searchParams.set("cf", "GeneID");
+    const response = await fetch(url);
+    const data = await response.json();
+    if (!response.ok) return res.status(response.status).json(data);
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not reach the NLM gene search service.", message: err.message });
+  }
+});
+
+app.get("/writing-checker", (req, res) => {
+  res.sendFile(path.join(__dirname, "writing-checker.html"));
+});
+
+app.get("/writing-checker.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "writing-checker.js"));
+});
+
+app.post("/api/languagetool/check", express.urlencoded({ extended: false, limit: "200kb" }), async (req, res) => {
+  const text = typeof req.body.text === "string" ? req.body.text : "";
+  const language = typeof req.body.language === "string" ? req.body.language : "en-US";
+  if (!text.trim()) return res.status(400).json({ error: "Enter text to check." });
+  if (text.length > 20000) return res.status(413).json({ error: "Text must be 20,000 characters or fewer." });
+  if (!/^(auto|[a-z]{2,3}(?:-[A-Za-z0-9-]+)?)$/.test(language)) {
+    return res.status(400).json({ error: "Choose a valid language code." });
+  }
+
+  try {
+    const body = new URLSearchParams({ text, language });
+    const response = await fetch("https://api.languagetool.org/v2/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body
+    });
+    const data = await response.json();
+    if (!response.ok) return res.status(response.status).json(data);
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not reach LanguageTool.", message: err.message });
+  }
+});
+
+app.get("/currency-converter", (req, res) => {
+  res.sendFile(path.join(__dirname, "currency-converter.html"));
+});
+
+app.get("/currency-converter.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "currency-converter.js"));
+});
+
+app.get("/api/exchange-rates/:base", async (req, res) => {
+  const base = req.params.base.toUpperCase();
+  if (!/^[A-Z]{3}$/.test(base)) {
+    return res.status(400).json({ error: "Currency code must be three letters." });
+  }
+
+  try {
+    const response = await fetch(`https://api.exchangerate-api.com/v4/latest/${base}`);
+    const data = await response.json();
+    if (!response.ok) return res.status(response.status).json(data);
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: "Could not load exchange rates.", message: err.message });
+  }
+});
+
 app.get("/api/apis-guru", async (req, res) => {
   try {
     const response = await fetch("https://api.apis.guru/v2/list.json");
@@ -101,8 +186,6 @@ app.get("/api/jokes", async (req, res) => {
     res.status(502).json({ error: "Could not reach Official Joke API.", message: err.message });
   }
 });
-
-
 
 app.get("/trivia", (req, res) => {
   res.sendFile(path.join(__dirname, "trivia.html"));
@@ -144,10 +227,10 @@ app.get("/api/matches", async (req, res) => {
 });
 
 // Matches in which Teun Koopmeiners scored (the API filters by event type).
-app.get("/api/person/7693/goal-matches", async (req, res) => {
+app.get("/api/person/272213/goal-matches", async (req, res) => {
   try {
     const result = await fetchAllPages(
-      "https://api.football-data.org/v4/persons/7693/matches?e=GOAL",
+      "https://api.football-data.org/v4/persons/272213/matches?e=GOAL",
       "matches",
       PERSON_MATCH_PAGE_SIZE
     );
@@ -157,10 +240,10 @@ app.get("/api/person/7693/goal-matches", async (req, res) => {
   }
 });
 
-app.get("/api/person/7693/matches", async (req, res) => {
+app.get("/api/person/272213/matches", async (req, res) => {
   try {
     const result = await fetchAllPages(
-      "https://api.football-data.org/v4/persons/7693/matches",
+      "https://api.football-data.org/v4/persons/272213/matches",
       "matches",
       PERSON_MATCH_PAGE_SIZE
     );
@@ -170,10 +253,10 @@ app.get("/api/person/7693/matches", async (req, res) => {
   }
 });
 
-app.get("/api/person/7693/sub-out-matches", async (req, res) => {
+app.get("/api/person/272213/sub-out-matches", async (req, res) => {
   try {
     const result = await fetchAllPages(
-      "https://api.football-data.org/v4/persons/7693/matches?e=SUB_OUT",
+      "https://api.football-data.org/v4/persons/272213/matches?e=SUB_OUT",
       "matches",
       PERSON_MATCH_PAGE_SIZE
     );
@@ -199,12 +282,6 @@ app.get("/api/person/:personId/all-matches", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
-
-
-
-
-app.listen(3000, () => console.log("Server running on 3000"));
 
 
 
@@ -700,3 +777,10 @@ app.get("/api/areas/:id", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => console.log(`Server running on ${port}`));
+}
+
+module.exports = app;
