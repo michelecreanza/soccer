@@ -54,6 +54,17 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Serve the bundled .html pages directly during local npm start.
+for (const file of [
+  "index.html", "jokes.html", "qr-code.html", "api-directory.html",
+  "writing-checker.html", "currency-converter.html", "trivia.html",
+  "gene-lookup.html"
+]) {
+  app.get("/" + file, (req, res) => {
+    res.sendFile(path.join(__dirname, file));
+  });
+}
+
 app.get("/jokes", (req, res) => {
   res.sendFile(path.join(__dirname, "jokes.html"));
 });

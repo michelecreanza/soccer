@@ -14,7 +14,7 @@ searchForm.addEventListener("submit", async (event) => {
   results.replaceChildren();
 
   try {
-    const response = await fetch(`/api/gene-search?terms=${encodeURIComponent(terms)}`);
+    const response = await fetch(`https://mccalcio-app.netlify.app/api/gene-search?terms=${encodeURIComponent(terms)}`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Gene search failed.");
 

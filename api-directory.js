@@ -75,7 +75,7 @@ async function loadDirectory() {
   reloadButton.disabled = true;
   statusElement.textContent = "Loading the API catalog…";
   try {
-    const response = await fetch("/api/apis-guru");
+    const response = await fetch("https://mccalcio-app.netlify.app/api/apis-guru");
     const data = await response.json();
     if (!response.ok || data.error) throw new Error(data.message || data.error || "Unable to load the catalog.");
 

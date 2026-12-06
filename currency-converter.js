@@ -12,7 +12,7 @@ let lastUpdated = "";
 
 async function getRates(base) {
   if (cachedBase === base && Object.keys(cachedRates).length) return;
-  const response = await fetch(`/api/exchange-rates/${encodeURIComponent(base)}`);
+  const response = await fetch(`https://mccalcio-app.netlify.app/api/exchange-rates/${encodeURIComponent(base)}`);
   const data = await response.json();
   if (!response.ok || data.result === "error") throw new Error(data.error || data["error-type"] || "Could not load exchange rates.");
   cachedBase = base;

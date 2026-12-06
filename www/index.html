@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Football App</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .action-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      max-width: 1500px;
+      margin: 24px auto;
+    }
+
+    .action-group label {
+      display: block;
+      margin: 0 0 7px 2px;
+      color: #9eacc2;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .action-group select {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 38px 0 14px;
+      border: 1px solid #3a4962;
+      border-radius: 10px;
+      background: #1c2638;
+      color: #f3f6fb;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .action-group select:focus-visible {
+      outline: 2px solid #67d5a4;
+      outline-offset: 2px;
+    }
+
+    .action-group option,
+    .action-group optgroup {
+      background: #1c2638;
+      color: #f3f6fb;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: #222;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .teams {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .score {
+      font-size: 20px;
+      color: #e94560;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+
+    #matches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 1500px;
+      margin: 24px auto;
+    }
+
+.card {
+  background: #1e1e2f;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.competition {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 10px;
+}
+
+.teams {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.team img {
+  width: 20px;
+  height: 20px;
+}
+
+.score {
+  font-size: 18px;
+  font-weight: bold;
+  color: #e94560;
+}
+
+.meta {
+  font-size: 12px;
+  color: #888;
+}
+
+.league-table {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 1500px;
+  margin: 12px auto 28px;
+  border-collapse: collapse;
+  background: #1e1e2f;
+  color: white;
+}
+
+.league-table th,
+.league-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+}
+
+.league-table th {
+  background: #111;
+}
+
+.league-table tr.cl-direct { background: #163b2d; }
+.league-table tr.cl-playoff { background: #493b18; }
+.league-table tr.cl-eliminated { background: #40232b; }
+.cl-status { font-weight: 700; white-space: nowrap; }
+.cl-qualification-note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #303b50;
+  border-radius: 10px;
+  background: #182234;
+  color: #d8e2f0;
+  line-height: 1.5;
+}
+
+.team-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-cell img {
+  width: 20px;
+  height: 20px;
+}
+
+.card {
+  background: #1e1e2f;
+  color: white;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+.scorer-competition,
+.scorer-card {
+  border: 1px solid #303b50;
+  background: linear-gradient(145deg, #1c2638, #151b28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+.scorer-competition {
+  grid-column: 1 / -1;
+  padding: clamp(20px, 3vw, 34px);
+  border-top: 3px solid #67d5a4;
+}
+
+.scorer-competition-heading,
+.scorer-player-heading,
+.scorer-team-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.scorer-competition-heading h2,
+.scorer-player-heading h2,
+.scorer-team-heading h3,
+.scorer-subsection h3 {
+  margin: 0;
+}
+
+.scorer-emblem {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.scorer-eyebrow {
+  margin: 0 0 5px;
+  color: #70ddb0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.scorer-subtitle {
+  margin: 5px 0 0;
+  color: #aab6ca;
+}
+
+.scorer-subsection {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #303b50;
+}
+
+.scorer-subsection h3 {
+  margin-bottom: 12px;
+  color: #e7edf7;
+  font-size: 1rem;
+}
+
+.scorer-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.scorer-detail {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #2a3548;
+  border-radius: 9px;
+  background: rgba(8, 13, 23, 0.32);
+}
+
+.scorer-detail dt {
+  margin-bottom: 5px;
+  color: #91a0b8;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.scorer-detail dd {
+  margin: 0;
+  color: #f3f6fb;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.scorer-card {
+  padding: 22px;
+  border-radius: 14px;
+}
+
+.scorer-player-heading {
+  margin-bottom: 18px;
+}
+
+.scorer-rank {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #194d3b;
+  color: #8df0c2;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.scorer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.scorer-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  border-radius: 10px;
+  background: #101a29;
+}
+
+.scorer-stat strong {
+  color: #8df0c2;
+  font-size: 1.5rem;
+}
+
+.scorer-stat span {
+  color: #aab6ca;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.scorer-details-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.scorer-team-heading {
+  margin-bottom: 12px;
+}
+
+.scorer-team-heading img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.team-profile-crest {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.team-competition-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.team-competition {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #2a3548;
+  border-radius: 10px;
+  background: rgba(8, 13, 23, 0.32);
+}
+
+.team-competition img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.team-competition div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.team-competition span,
+.team-competition small {
+  color: #aab6ca;
+  font-size: 0.8rem;
+}
+
+.team-competition small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.team-profile-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #8df0c2;
+  text-decoration: none;
+}
+
+.team-coach-card {
+  grid-column: 1 / -1;
+  border: 1px solid #303b50;
+  background: #182234;
+}
+
+.team-squad-heading,
+.team-squad-table {
+  grid-column: 1 / -1;
+}
+
+.team-squad-heading {
+  margin: 14px 0 0;
+}
+
+.team-squad-table tr:nth-child(even) {
+  background: #192334;
+}
+
+.match-season-summary {
+  grid-column: 1 / -1;
+  padding: 22px;
+  border: 1px solid #303b50;
+  background: linear-gradient(145deg, #1c2638, #151b28);
+}
+
+.match-season-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.match-season-title img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.match-season-title h2,
+.match-season-title p {
+  margin: 0;
+}
+
+.match-season-title .scorer-subtitle {
+  margin-top: 5px;
+}
+
+.match-card-detailed {
+  align-self: start;
+  padding: 18px;
+  border: 1px solid #303b50;
+  border-radius: 13px;
+  background: #182234;
+}
+
+.match-card-in-play {
+  animation: in-play-blink 0.9s ease-in-out infinite;
+}
+
+@keyframes in-play-blink {
+  0%, 100% {
+    border-left-color: #22c55e;
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+  }
+  50% {
+    border-left-color: transparent;
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card-in-play {
+    animation: none;
+    border-left-color: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4);
+  }
+}
+
+.match-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: #aab6ca;
+  font-size: 0.78rem;
+}
+
+.match-status {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #26344a;
+  color: #8df0c2;
+  white-space: nowrap;
+}
+
+.match-teams-detailed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.match-team-detailed {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.match-team-detailed img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.match-team-detailed strong {
+  font-size: 0.92rem;
+}
+
+.match-team-detailed span,
+.match-score-detailed span {
+  color: #aab6ca;
+  font-size: 0.74rem;
+}
+
+.match-score-detailed {
+  display: grid;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.match-score-detailed strong {
+  color: #8df0c2;
+  font-size: 1.35rem;
+}
+
+.match-extra-details {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #303b50;
+}
+
+.match-extra-details summary {
+  color: #b9c7da;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.match-extra-details .scorer-detail-grid {
+  margin-top: 12px;
+}
+
+.match-referees {
+  margin-top: 16px;
+}
+
+.match-referees h4 {
+  margin: 0 0 8px;
+}
+
+.match-referees p {
+  margin: 5px 0;
+  color: #b9c7da;
+  font-size: 0.86rem;
+}
+
+.match-area-flag {
+  display: block;
+  max-width: 42px;
+  max-height: 26px;
+  margin-top: 6px;
+  object-fit: contain;
+}
+
+.competition-team-card {
+  grid-column: 1 / -1;
+  padding: 22px;
+  border: 1px solid #303b50;
+  background: linear-gradient(145deg, #1c2638, #151b28);
+}
+
+.competition-team-crest {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.competition-country-flag {
+  width: 28px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.competition-team-card .scorer-subsection h4 {
+  margin: 0 0 12px;
+  color: #e7edf7;
+}
+
+.team-squad-details {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #303b50;
+}
+
+.team-squad-details summary {
+  color: #8df0c2;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.team-squad-details .team-squad-table {
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    box-sizing: border-box;
+    min-width: 320px;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 8px 0 16px;
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.15;
+  }
+  body > p { margin: 8px 0; }
+  body > p > a[href$=".html"] {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid #303b50;
+    border-radius: 10px;
+    background: #182234;
+    text-decoration: none;
+  }
+  button, select, input, textarea { max-width: 100%; font: inherit; }
+  button {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid #3a4962;
+    border-radius: 10px;
+  }
+  .action-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px auto;
+  }
+  .action-group label { font-size: 0.82rem; }
+  .action-group select { min-height: 56px; font-size: 16px; }
+  #matches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px auto;
+  }
+  .card, .scorer-card, .competition-team-card, .match-season-summary {
+    min-width: 0;
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .teams { flex-wrap: wrap; gap: 8px; }
+  .team { min-width: 0; gap: 8px; }
+  .team img, .team-cell img { width: 24px; height: 24px; }
+  .league-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .league-table th, .league-table td { padding: 9px 8px; }
+  .scorer-card { border-radius: 12px; }
+  .scorer-competition { padding: 16px; }
+  .scorer-stats { gap: 6px; }
+  .scorer-stat { padding: 12px 4px; }
+  .scorer-stat strong { font-size: 1.25rem; }
+  .match-teams-detailed { gap: 6px; }
+  .match-team-detailed strong { overflow-wrap: anywhere; }
+  .match-season-title { align-items: flex-start; gap: 10px; }
+  .match-season-title img { width: 42px; height: 42px; }
+  .tradingview-widget-container { width: 100%; max-width: 100%; overflow: hidden; }
+  #tradingview_cc105 { width: 100%; min-width: 0; }
+}
+
+
+
+
+  </style>
+</head>
+
+<body>
+
+<h1>Soccer Matches</h1>
+<p><a href="jokes.html" style="color:#8df0c2">Open the Joke page</a></p>
+<p><a href="qr-code.html" style="color:#8df0c2">Open the QR Code page</a></p>
+<p><a href="api-directory.html" style="color:#8df0c2">Browse the API directory</a></p>
+<p><a href="writing-checker.html" style="color:#8df0c2">Check writing with LanguageTool</a></p>
+<p><a href="currency-converter.html" style="color:#8df0c2">Open the currency converter</a></p>
+<p><a href="trivia.html" style="color:#8df0c2">Play Science &amp; Nature Trivia</a></p>
+<p><a href="gene-lookup.html" style="color:#8df0c2">Open the Gene Lookup page</a></p>
+
+<nav class="action-groups" aria-label="Football data actions">
+  <div class="action-group">
+    <label for="matchActions">Matches</label>
+    <select id="matchActions" class="action-select">
+      <option value="" selected>Choose a match view</option>
+      <optgroup label="Domestic leagues">
+        <option value="competitionMatches-SA">Serie A matches</option>
+        <option value="competitionMatches-BL1">Bundesliga matches</option>
+        <option value="competitionMatches-PD">La Liga matches</option>
+        <option value="competitionMatches-PL">Premier League matches</option>
+        <option value="competitionMatches-BSA">Brazil Serie A matches</option>
+        <option value="competitionMatches-DED">Eredivisie matches</option>
+        <option value="competitionMatches-ELC">Championship matches</option>
+        <option value="competitionMatches-PPL">Primeira Liga matches</option>
+        <option value="competitionMatches-FL1">Ligue 1 matches</option>
+      </optgroup>
+      <optgroup label="Cups and international">
+        <option value="competitionMatches-WC">World Cup matches</option>
+        <option value="competitionMatches-CL">Champions League matches</option>
+        <option value="competitionMatches-EC">European Championship matches</option>
+        <option value="competitionMatches-CLI">Copa Libertadores matches</option>
+        <option value="competitionMatches-EL">Europa League matches</option>
+      </optgroup>
+      <optgroup label="Other match views">
+        <option value="live">Live matches</option>
+        <option value="load">Juventus matches</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="standingActions">Standings</label>
+    <select id="standingActions" class="action-select">
+      <option value="" selected>Choose a standings table</option>
+      <optgroup label="Domestic leagues">
+        <option value="competitionStandings-SA">Serie A standings</option>
+        <option value="competitionStandings-BL1">Bundesliga standings</option>
+        <option value="competitionStandings-PD">La Liga standings</option>
+        <option value="competitionStandings-PL">Premier League standings</option>
+        <option value="competitionStandings-BSA">Brazil Serie A standings</option>
+        <option value="competitionStandings-DED">Eredivisie standings</option>
+        <option value="competitionStandings-ELC">English Championship standings</option>
+        <option value="competitionStandings-PPL">Primeira Liga standings</option>
+        <option value="competitionStandings-FL1">Ligue 1 standings</option>
+      </optgroup>
+      <optgroup label="Cups and international">
+        <option value="competitionStandings-WC">World Cup standings</option>
+        <option value="competitionStandings-CL">Champions League standings</option>
+        <option value="competitionStandings-EC">European Championship standings</option>
+        <option value="competitionStandings-CLI">Copa Libertadores standings</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="scorerActions">Scorers</label>
+    <select id="scorerActions" class="action-select">
+      <option value="" selected>Choose a scorers list</option>
+      <optgroup label="Domestic leagues">
+        <option value="competitionScorers-SA">Serie A top scorers</option>
+        <option value="competitionScorers-BL1">Bundesliga top scorers</option>
+        <option value="competitionScorers-PD">La Liga top scorers</option>
+        <option value="competitionScorers-PL">Premier League top scorers</option>
+        <option value="competitionScorers-BSA">Brazil Serie A top scorers</option>
+        <option value="competitionScorers-DED">Eredivisie top scorers</option>
+        <option value="competitionScorers-ELC">Championship top scorers</option>
+        <option value="competitionScorers-PPL">Primeira Liga top scorers</option>
+        <option value="competitionScorers-FL1">Ligue 1 top scorers</option>
+      </optgroup>
+      <optgroup label="Cups and international">
+        <option value="competitionScorers-WC">World Cup scorers</option>
+        <option value="competitionScorers-CL">Champions League scorers</option>
+        <option value="competitionScorers-EC">European Championship scorers</option>
+        <option value="competitionScorers-CLI">Copa Libertadores scorers</option>
+        <option value="competitionScorers-EL">Europa League scorers</option>
+      </optgroup>
+      <option value="loadGoalMatches">Kerim Alajbegović goal matches</option>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="playerActions">Players</label>
+    <select id="playerActions" class="action-select">
+      <option value="" selected>Choose a player view</option>
+      <option value="loadJuventus">Juventus team profile and squad</option>
+      <option value="loadRealMadrid">Real Madrid team profile and squad</option>
+      <option value="loadLiverpool">Liverpool team profile and squad</option>
+      <option value="loadItaly">Italy national team and players</option>
+      <optgroup label="Club player profiles">
+        <option value="loadBarcelonaProfile">Barcelona squad and profile</option>
+        <option value="loadPSGProfile">Paris Saint-Germain squad and profile</option>
+        <option value="loadBayernProfile">Bayern Munich squad and profile</option>
+        <option value="loadMilanProfile">AC Milan squad and profile</option>
+        <option value="loadRomaProfile">Roma squad and profile</option>
+        <option value="loadComoProfile">Como squad and profile</option>
+        <option value="loadInterProfile">Inter squad and profile</option>
+      </optgroup>
+      <option value="btnPlayer">Kerim Alajbegović player profile</option>
+      <option value="loadPersonMatches">Kerim Alajbegović Show match history (all)</option>
+      <option value="loadSubOutMatches">Kerim Alajbegović Show subbed-off matches (all)</option>
+      <option value="loadBuffonMatches">Gianluigi Buffon all matches</option>
+      <option value="loadCristianoMatches">Cristiano Ronaldo all matches</option>
+      <option value="loadModricMatches">Luka Modrić all matches</option>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="areaActions">Areas</label>
+    <select id="areaActions" class="action-select">
+      <option value="" selected>Choose a continent</option>
+      <option value="btnAfricaArea">Africa</option>
+      <option value="btnAsiaArea">Asia</option>
+      <option value="btnEuropeArea">Europe</option>
+      <option value="btnNorthCentralAmericaArea">North/Central America</option>
+      <option value="btnOceaniaArea">Oceania</option>
+      <option value="btnSouthAmericaArea">South America</option>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="teamActions">Teams</label>
+    <select id="teamActions" class="action-select">
+      <option value="" selected>Choose a team action</option>
+      <option value="loadAllTeams">Load all teams</option>
+      <option value="loadBundesligaTeams">Bundesliga teams and squads</option>
+      <option value="loadSerieATeams">Serie A teams and squads</option>
+      <option value="loadLaLigaTeams">La Liga teams and squads</option>
+      <option value="loadPremierLeagueTeams">Premier League teams and squads</option>
+      <option value="loadLigue1Teams">Ligue 1 teams and squads</option>
+    </select>
+  </div>
+
+  <div class="action-group">
+    <label for="trendActions">Trends</label>
+    <select id="trendActions" class="action-select">
+      <option value="" selected>Choose a trends view</option>
+      <option value="loadTrends">Match trends · Dec 6, 2026</option>
+      
+    </select>
+  </div>
+</nav>
+
+<div id="buttonActions" hidden aria-hidden="true">
+  <button id="live">Live Matches</button>
+  <button id="load">👤 Juventus Matches</button>
+  <button id="loadGoalMatches">Teun Koopmeiners Goal Matches</button>
+  <button id="Serie">👤 Serie A Matches</button>
+  <button id="loadJuventus">Load Juventus Team Details</button>
+  <button id="loadRealMadrid">Load Real Madrid Team Details</button>
+  <button id="loadLiverpool">Load Liverpool Team Details</button>
+  <button id="loadItaly">Load Italy National Team</button>
+  <button id="loadBarcelonaProfile" data-team-lookup-competition="PD" data-team-lookup-name="FC Barcelona">Load Barcelona player profile</button>
+  <button id="loadPSGProfile" data-team-lookup-competition="FL1" data-team-lookup-name="Paris Saint-Germain">Load PSG player profile</button>
+  <button id="loadBayernProfile" data-team-lookup-competition="BL1" data-team-lookup-name="FC Bayern München">Load Bayern player profile</button>
+  <button id="loadMilanProfile" data-team-lookup-competition="SA" data-team-lookup-name="AC Milan">Load Milan player profile</button>
+  <button id="loadRomaProfile" data-team-lookup-competition="SA" data-team-lookup-name="AS Roma">Load Roma player profile</button>
+  <button id="loadComoProfile" data-team-lookup-competition="SA" data-team-lookup-name="Como 1907">Load Como player profile</button>
+  <button id="loadInterProfile" data-team-lookup-competition="SA" data-team-lookup-name="FC Internazionale Milano">Load Inter player profile</button>
+  <button id="loadStandings">🏁 Standings</button>
+  <button id="scorers">🎯 Top Scorers</button>
+  <button id="btnCL">🏆 Champions League</button>
+  <button id="btnCLStandings">🏆 CL Standings</button>
+  <button id="btnCLScorers">🎯 CL Scorers</button>
+  <button id="btnWC">🌍 World Cup</button>
+  <button id="btnWCStandings">🌍 WC Standings</button>
+  <button id="btnWCScorers">🎯 WC Scorers</button>
+  <button id="btnPlayer">Show Ademola Lookman</button>
+  <button id="loadPersonMatches">Load Djibril Sow Match History</button>
+  <button id="loadSubOutMatches">Load Djibril Sow Subbed-Off Matches</button>
+  <button id="loadBuffonMatches" data-finished-person-id="2019">Load Gianluigi Buffon All Matches</button>
+  <button id="loadCristianoMatches" data-finished-person-id="44">Load Cristiano Ronaldo All Matches</button>
+  <button id="loadModricMatches" data-finished-person-id="43">Load Luka Modrić All Matches</button>
+  <button id="btnPL">🏆 Premier League</button>
+  <button id="btnPLStandings">🏁 PL Standings</button>
+  <button id="btnPDStandings">🇪🇸 Index: La Liga Standings</button>
+  <button id="competitionBL1Matches" data-competition-code="BL1" data-competition-resource="matches">Load Bundesliga matches</button>
+  <button id="competitionPDMatches" data-competition-code="PD" data-competition-resource="matches">Load La Liga matches</button>
+  <button id="competitionFL1Matches" data-competition-code="FL1" data-competition-resource="matches">Load Ligue 1 matches</button>
+  <button id="competitionBL1Standings" data-competition-code="BL1" data-competition-resource="standings">Load Bundesliga standings</button>
+  <button id="competitionFL1Standings" data-competition-code="FL1" data-competition-resource="standings">Load Ligue 1 standings</button>
+  <button id="competitionBL1Scorers" data-competition-code="BL1" data-competition-resource="scorers">Load Bundesliga scorers</button>
+  <button id="competitionPDScorers" data-competition-code="PD" data-competition-resource="scorers">Load La Liga scorers</button>
+  <button id="competitionPLScorers" data-competition-code="PL" data-competition-resource="scorers">Load Premier League scorers</button>
+  <button id="competitionFL1Scorers" data-competition-code="FL1" data-competition-resource="scorers">Load Ligue 1 scorers</button>
+  <button id="btnAfricaArea" data-area-id="2001" data-area-name="Africa">🌍 Africa</button>
+  <button id="btnAsiaArea" data-area-id="2014" data-area-name="Asia">🌏 Asia</button>
+  <button id="btnEuropeArea" data-area-id="2077" data-area-name="Europe">🌍 Europe</button>
+  <button id="btnNorthCentralAmericaArea" data-area-id="2159" data-area-name="N/C America">🌎 North/Central America</button>
+  <button id="btnOceaniaArea" data-area-id="2175" data-area-name="Oceania">🌏 Oceania</button>
+  <button id="btnSouthAmericaArea" data-area-id="2220" data-area-name="South America">🌎 South America</button>
+  <button id="Europa">🏆 Europa Matches</button>
+  <button id="EuropaStandings">🏆 Europa Standings</button>
+  <button id="loadAllTeams">Load All Teams</button>
+  <button id="loadBundesligaTeams" data-team-competition="BL1" data-competition-name="Bundesliga">Load Bundesliga Teams</button>
+  <button id="loadSerieATeams" data-team-competition="SA" data-competition-name="Serie A">Load Serie A Teams</button>
+  <button id="loadLaLigaTeams" data-team-competition="PD" data-competition-name="La Liga">Load La Liga Teams</button>
+  <button id="loadPremierLeagueTeams" data-team-competition="PL" data-competition-name="Premier League">Load Premier League Teams</button>
+  <button id="loadLigue1Teams" data-team-competition="FL1" data-competition-name="Ligue 1">Load Ligue 1 Teams</button>
+  <button id="loadTrends">Load match trends for December 6, 2026</button>
+</div>
+<div id="matches" aria-live="polite"></div>
+
+
+
+
+  <!-- TradingView Widget BEGIN -->
+
+  <div class="tradingview-widget-container">
+    <div id="tradingview_cc105"></div>
+    <div class="tradingview-widget-copyright"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script type="text/javascript">
+      new TradingView.widget({
+        width: "100%",
+        height: 360,
+        symbol: "OTC:JVTSF",
+        interval: "D",
+        timezone: "Etc/UTC",
+        theme: "Light",
+        style: "1",
+        locale: "en",
+        toolbar_bg: "#f1f3f6",
+        enable_publishing: false,
+        allow_symbol_change: true,
+        container_id: "tradingview_cc105"
+      });
+    </script>
+  </div>
+
+<script src="app.js"></script>
+
+
+</body>
+</html>
+
+
+

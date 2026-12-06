@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Directory · Soccer App</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; background: #111; color: #f3f6fb; }
+    body { margin: 0; min-height: 100vh; padding: 24px; box-sizing: border-box; }
+    main { width: min(1040px, 100%); margin: 5vh auto; }
+    a { color: #8df0c2; text-decoration: none; } a:hover { text-decoration: underline; }
+    h1 { margin: .5rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+    .intro, .muted { color: #aab6ca; line-height: 1.6; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+    input, button { min-height: 46px; box-sizing: border-box; border: 1px solid #3a4962; border-radius: 10px; padding: 0 14px; background: #1c2638; color: #f3f6fb; font: inherit; }
+    input { flex: 1 1 300px; } button { background: #67d5a4; color: #102219; border-color: #67d5a4; font-weight: 700; cursor: pointer; }
+    :focus-visible { outline: 2px solid #8df0c2; outline-offset: 3px; }
+    #results { display: grid; gap: 12px; }
+    .api-card { border: 1px solid #303b50; border-radius: 14px; background: #1a2332; overflow: hidden; }
+    .api-card summary { padding: 18px 20px; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .api-card summary:hover { background: #222e40; }
+    .api-title { font-weight: 700; } .api-provider { color: #aab6ca; font-size: .88rem; margin-top: 5px; }
+    .api-version { color: #8df0c2; white-space: nowrap; font-size: .85rem; }
+    .api-details { padding: 0 20px 20px; color: #c5cede; line-height: 1.55; overflow-wrap: anywhere; }
+    .api-details p { margin: 8px 0; }
+    .api-details a { overflow-wrap: anywhere; }
+    .status { min-height: 1.4em; color: #aab6ca; }
+    @media (max-width: 540px) { .api-card summary { align-items: flex-start; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Back to Soccer Matches</a>
+    <h1>API Directory</h1>
+    <p class="intro">Search APIs.guru’s public API catalog by name, provider, description, or URL.</p>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search APIs…" aria-label="Search APIs" disabled>
+      <button id="reload" type="button">Load directory</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Press “Load directory” to fetch the catalog.</p>
+    <section id="results" aria-label="API directory results"></section>
+    <p class="muted">Catalog provided by <a href="https://api.apis.guru/v2/list.json" target="_blank" rel="noopener noreferrer">APIs.guru</a>.</p>
+  </main>
+  <script src="api-directory.js"></script>
+</body>
+</html>

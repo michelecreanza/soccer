@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Football App</title>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
@@ -156,6 +157,20 @@
 
 .league-table th {
   background: #111;
+}
+
+.league-table tr.cl-direct { background: #163b2d; }
+.league-table tr.cl-playoff { background: #493b18; }
+.league-table tr.cl-eliminated { background: #40232b; }
+.cl-status { font-weight: 700; white-space: nowrap; }
+.cl-qualification-note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #303b50;
+  border-radius: 10px;
+  background: #182234;
+  color: #d8e2f0;
+  line-height: 1.5;
 }
 
 .team-cell {
@@ -604,9 +619,77 @@
 }
 
 @media (max-width: 600px) {
-  body { padding: 12px; }
-  .scorer-card { padding: 16px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    box-sizing: border-box;
+    min-width: 320px;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 8px 0 16px;
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.15;
+  }
+  body > p { margin: 8px 0; }
+  body > p > a[href$=".html"] {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid #303b50;
+    border-radius: 10px;
+    background: #182234;
+    text-decoration: none;
+  }
+  button, select, input, textarea { max-width: 100%; font: inherit; }
+  button {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid #3a4962;
+    border-radius: 10px;
+  }
+  .action-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px auto;
+  }
+  .action-group label { font-size: 0.82rem; }
+  .action-group select { min-height: 56px; font-size: 16px; }
+  #matches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 18px auto;
+  }
+  .card, .scorer-card, .competition-team-card, .match-season-summary {
+    min-width: 0;
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .teams { flex-wrap: wrap; gap: 8px; }
+  .team { min-width: 0; gap: 8px; }
+  .team img, .team-cell img { width: 24px; height: 24px; }
+  .league-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .league-table th, .league-table td { padding: 9px 8px; }
+  .scorer-card { border-radius: 12px; }
+  .scorer-competition { padding: 16px; }
   .scorer-stats { gap: 6px; }
+  .scorer-stat { padding: 12px 4px; }
+  .scorer-stat strong { font-size: 1.25rem; }
+  .match-teams-detailed { gap: 6px; }
+  .match-team-detailed strong { overflow-wrap: anywhere; }
+  .match-season-title { align-items: flex-start; gap: 10px; }
+  .match-season-title img { width: 42px; height: 42px; }
+  .tradingview-widget-container { width: 100%; max-width: 100%; overflow: hidden; }
+  #tradingview_cc105 { width: 100%; min-width: 0; }
 }
 
 
@@ -617,20 +700,20 @@
 
 <body>
 
-<h1>⚽ Soccer Matches</h1>
-<p><a href="/jokes" style="color:#8df0c2">Open the Joke page →</a></p>
-<p><a href="/qr-code" style="color:#8df0c2">Open the QR Code page →</a></p>
-<p><a href="/api-directory" style="color:#8df0c2">Browse the API directory →</a></p>
-<p><a href="/writing-checker" style="color:#8df0c2">Check writing with LanguageTool →</a></p>
-<p><a href="/currency-converter" style="color:#8df0c2">Open the currency converter →</a></p>
-<p><a href="/trivia" style="color:#8df0c2">Play Science &amp; Nature Trivia →</a></p>
-<p><a href="/gene-lookup" style="color:#8df0c2">Open the Gene Lookup page →</a></p>
+<h1>Soccer Matches</h1>
+<p><a href="jokes.html" style="color:#8df0c2">Open the Joke page</a></p>
+<p><a href="qr-code.html" style="color:#8df0c2">Open the QR Code page</a></p>
+<p><a href="api-directory.html" style="color:#8df0c2">Browse the API directory</a></p>
+<p><a href="writing-checker.html" style="color:#8df0c2">Check writing with LanguageTool</a></p>
+<p><a href="currency-converter.html" style="color:#8df0c2">Open the currency converter</a></p>
+<p><a href="trivia.html" style="color:#8df0c2">Play Science &amp; Nature Trivia</a></p>
+<p><a href="gene-lookup.html" style="color:#8df0c2">Open the Gene Lookup page</a></p>
 
 <nav class="action-groups" aria-label="Football data actions">
   <div class="action-group">
     <label for="matchActions">Matches</label>
     <select id="matchActions" class="action-select">
-      <option value="" selected>Choose a match view…</option>
+      <option value="" selected>Choose a match view</option>
       <optgroup label="Domestic leagues">
         <option value="competitionMatches-SA">Serie A matches</option>
         <option value="competitionMatches-BL1">Bundesliga matches</option>
@@ -650,7 +733,7 @@
         <option value="competitionMatches-EL">Europa League matches</option>
       </optgroup>
       <optgroup label="Other match views">
-        <option value="live">⚽ Live matches</option>
+        <option value="live">Live matches</option>
         <option value="load">Juventus matches</option>
       </optgroup>
     </select>
@@ -659,7 +742,7 @@
   <div class="action-group">
     <label for="standingActions">Standings</label>
     <select id="standingActions" class="action-select">
-      <option value="" selected>Choose a standings table…</option>
+      <option value="" selected>Choose a standings table</option>
       <optgroup label="Domestic leagues">
         <option value="competitionStandings-SA">Serie A standings</option>
         <option value="competitionStandings-BL1">Bundesliga standings</option>
@@ -667,7 +750,7 @@
         <option value="competitionStandings-PL">Premier League standings</option>
         <option value="competitionStandings-BSA">Brazil Serie A standings</option>
         <option value="competitionStandings-DED">Eredivisie standings</option>
-        <option value="competitionStandings-ELC">Championship standings</option>
+        <option value="competitionStandings-ELC">English Championship standings</option>
         <option value="competitionStandings-PPL">Primeira Liga standings</option>
         <option value="competitionStandings-FL1">Ligue 1 standings</option>
       </optgroup>
@@ -683,7 +766,7 @@
   <div class="action-group">
     <label for="scorerActions">Scorers</label>
     <select id="scorerActions" class="action-select">
-      <option value="" selected>Choose a scorers list…</option>
+      <option value="" selected>Choose a scorers list</option>
       <optgroup label="Domestic leagues">
         <option value="competitionScorers-SA">Serie A top scorers</option>
         <option value="competitionScorers-BL1">Bundesliga top scorers</option>
@@ -709,7 +792,7 @@
   <div class="action-group">
     <label for="playerActions">Players</label>
     <select id="playerActions" class="action-select">
-      <option value="" selected>Choose a player view…</option>
+      <option value="" selected>Choose a player view</option>
       <option value="loadJuventus">Juventus team profile and squad</option>
       <option value="loadRealMadrid">Real Madrid team profile and squad</option>
       <option value="loadLiverpool">Liverpool team profile and squad</option>
@@ -735,7 +818,7 @@
   <div class="action-group">
     <label for="areaActions">Areas</label>
     <select id="areaActions" class="action-select">
-      <option value="" selected>Choose a continent…</option>
+      <option value="" selected>Choose a continent</option>
       <option value="btnAfricaArea">Africa</option>
       <option value="btnAsiaArea">Asia</option>
       <option value="btnEuropeArea">Europe</option>
@@ -748,7 +831,7 @@
   <div class="action-group">
     <label for="teamActions">Teams</label>
     <select id="teamActions" class="action-select">
-      <option value="" selected>Choose a team action…</option>
+      <option value="" selected>Choose a team action</option>
       <option value="loadAllTeams">Load all teams</option>
       <option value="loadBundesligaTeams">Bundesliga teams and squads</option>
       <option value="loadSerieATeams">Serie A teams and squads</option>
@@ -761,7 +844,7 @@
   <div class="action-group">
     <label for="trendActions">Trends</label>
     <select id="trendActions" class="action-select">
-      <option value="" selected>Choose a trends view…</option>
+      <option value="" selected>Choose a trends view</option>
       <option value="loadTrends">Match trends · Dec 6, 2026</option>
       
     </select>
@@ -769,7 +852,7 @@
 </nav>
 
 <div id="buttonActions" hidden aria-hidden="true">
-  <button id="live">⚽ Live Matches</button>
+  <button id="live">Live Matches</button>
   <button id="load">👤 Juventus Matches</button>
   <button id="loadGoalMatches">Teun Koopmeiners Goal Matches</button>
   <button id="Serie">👤 Serie A Matches</button>
@@ -839,8 +922,8 @@
     <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
     <script type="text/javascript">
       new TradingView.widget({
-        width: 900,
-        height: 400,
+        width: "100%",
+        height: 360,
         symbol: "OTC:JVTSF",
         interval: "D",
         timezone: "Etc/UTC",
@@ -855,7 +938,7 @@
     </script>
   </div>
 
-<script src="/app.js"></script>
+<script src="app.js"></script>
 
 
 </body>

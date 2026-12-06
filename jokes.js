@@ -22,7 +22,7 @@ async function loadJoke() {
   statusMessage.textContent = "Finding a joke…";
 
   try {
-    const response = await fetch("/api/jokes");
+    const response = await fetch("https://mccalcio-app.netlify.app/api/jokes");
     const data = await response.json();
 
     if (!response.ok || data.error) {

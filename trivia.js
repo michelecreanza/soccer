@@ -67,7 +67,7 @@ triviaForm.addEventListener("submit", async (event) => {
 
   try {
     const params = new URLSearchParams({ amount: amountSelect.value, difficulty: difficultySelect.value });
-    const response = await fetch(`/api/trivia?${params}`);
+    const response = await fetch(`https://mccalcio-app.netlify.app/api/trivia?${params}`);
     const data = await response.json();
     if (!response.ok || data.error) {
       throw new Error(data.error || `Open Trivia Database returned code ${data.response_code}.`);

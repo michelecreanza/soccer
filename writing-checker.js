@@ -37,7 +37,7 @@ checkForm.addEventListener("submit", async (event) => {
   statusElement.textContent = "Checking text…";
 
   try {
-    const response = await fetch("/api/languagetool/check", {
+    const response = await fetch("https://mccalcio-app.netlify.app/api/languagetool/check", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ text: textInput.value, language: document.querySelector("#language").value })
