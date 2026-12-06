@@ -820,20 +820,6 @@ $(document).ready(function () {
       });
   });
 
-  $("#loadTrends").on("click", function () {
-    const container = $("#matches");
-    container.empty().append($("<p></p>").text("Loading match trends for December 6, 2026…"));
-
-    $.get("https://mccalcio-app.netlify.app/api/trends", { date: "2026-12-06" })
-      .done(function (data) {
-        renderTrends(data, container);
-      })
-      .fail(function (xhr) {
-        const message = xhr.responseJSON?.message || xhr.responseJSON?.error || `Could not load trends (HTTP ${xhr.status}).`;
-        container.empty().append($("<p></p>").text(message));
-      });
-  });
-
   $("#loadPersonMatches").on("click", function () {
     const container = $("#matches");
     container.empty().append("<p>Loading Kerim Alajbegović’s match history…</p>");
@@ -1062,41 +1048,63 @@ $(document).ready(function () {
 
 
 $(document).ready(function () {
-  $("#loadGoalMatches").on("click", function () {
+  const apiBase = "https://mccalcio-app.netlify.app/api";
+  const results = $("#goalPlayerResults");
+
+  function loadPlayerGoalMatches(playerId) {
     const container = $("#matches");
-    container.empty().append("<p>LoadingKerim Alajbegović’s goal matches…</p>");
-
-    $.get("https://mccalcio-app.netlify.app/api/person/272213/goal-matches")
-      .done(function (data) {
-        renderCompetitionMatches(data, container, `${data.person?.name || "Player"} goal matches`);
-
-        if (data.person) {
-          const person = data.person;
-          const profile = $("<article class='card scorer-competition player-profile-panel'></article>");
-          profile.append($('<p class="scorer-eyebrow"></p>').text("PLAYER · EVENT FILTER: GOAL"));
-          profile.append($('<h2></h2>').text(person.name || "Player"));
-          const profileGrid = $("<dl class='scorer-detail-grid'></dl>");
-          [
-            ["Player ID", person.id], ["First name", person.firstName], ["Last name", person.lastName],
-            ["Date of birth", person.dateOfBirth], ["Nationality", person.nationality], ["Section", person.section],
-            ["Position", person.position], ["Shirt number", person.shirtNumber], ["Last updated", person.lastUpdated]
-          ].forEach(([label, value]) => {
-            const item = $("<div class='scorer-detail'></div>");
-            item.append($("<dt></dt>").text(label));
-            item.append($("<dd></dd>").text(value === null || value === undefined || value === "" ? "Not provided" : value));
-            profileGrid.append(item);
-          });
-          profile.append(profileGrid);
-          if (data.aggregations) {
-            profile.append($("<p class='scorer-subtitle'></p>").text(`Aggregations: ${data.aggregations}`));
-          }
-          container.prepend(profile);
-        }
-      })
-      .fail(function (xhr) {
-        const message = xhr.responseJSON?.message || xhr.responseJSON?.error || `Could not load goal matches (HTTP ${xhr.status}).`;
+    container.empty().append("<p>Loading player goal matches…</p>");
+    $.get(`${apiBase}/person/${encodeURIComponent(playerId)}/goal-matches`)
+      .done(data => renderCompetitionMatches(data, container, `${data.person?.name || "Player"} goal matches`))
+      .fail(xhr => {
+        const message = xhr.responseJSON?.message || xhr.responseJSON?.error
+          || `Could not load goal matches (HTTP ${xhr.status}).`;
         container.empty().append($("<p></p>").text(message));
       });
+  }
+
+  function searchPlayers() {
+    const query = $("#goalPlayerQuery").val().trim().toLocaleLowerCase();
+    const competition = $("#goalPlayerCompetition").val();
+    results.empty();
+    if (query.length < 2) {
+      results.append($("<p class='search-note'></p>").text("Enter at least two letters to search."));
+      return;
+    }
+
+    const searchButton = $("#findGoalPlayers").prop("disabled", true).text("Searching…");
+    $.get(`${apiBase}/competition/${competition}/scorers`)
+      .done(data => {
+        const matches = (data.scorers || []).filter(item =>
+          item.player?.id != null && (item.player.name || "").toLocaleLowerCase().includes(query)
+        );
+        if (!matches.length) {
+          results.append($("<p class='search-note'></p>").text("No matching top scorer found. Try another competition or name."));
+          return;
+        }
+        matches.forEach(item => {
+          const player = item.player || {};
+          const team = item.team?.name ? ` · ${item.team.name}` : "";
+          const resultButton = $("<button type='button'></button>")
+            .text(`${player.name || "Unknown player"}${team}`)
+            .on("click", () => loadPlayerGoalMatches(player.id));
+          results.append(resultButton);
+        });
+      })
+      .fail(xhr => {
+        const message = xhr.responseJSON?.message || xhr.responseJSON?.error
+          || `Could not search players (HTTP ${xhr.status}).`;
+        results.append($("<p class='search-note'></p>").text(message));
+      })
+      .always(() => searchButton.prop("disabled", false).text("Search players"));
+  }
+
+  $("#findGoalPlayers").on("click", searchPlayers);
+  $("#goalPlayerQuery").on("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      searchPlayers();
+    }
   });
 });
 

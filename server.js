@@ -282,11 +282,15 @@ app.get("/api/matches", async (req, res) => {
   }
 });
 
-// Matches in which Teun Koopmeiners scored (the API filters by event type).
-app.get("/api/person/272213/goal-matches", async (req, res) => {
+// Matches in which a selected player scored (the API filters by event type).
+app.get("/api/person/:personId/goal-matches", async (req, res) => {
+  const personId = req.params.personId;
+  if (!/^\d+$/.test(personId)) {
+    return res.status(400).json({ error: "Person ID must be numeric." });
+  }
   try {
     const result = await fetchAllPages(
-      "https://api.football-data.org/v4/persons/272213/matches?e=GOAL",
+      `https://api.football-data.org/v4/persons/${personId}/matches?e=GOAL`,
       "matches",
       PERSON_MATCH_PAGE_SIZE
     );

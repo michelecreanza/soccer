@@ -61,6 +61,18 @@
       color: #f3f6fb;
     }
 
+    .player-goal-search { display: grid; gap: 8px; margin-top: 12px; }
+    .player-goal-search input {
+      width: 100%; min-height: 48px; padding: 0 14px;
+      border: 1px solid #3a4962; border-radius: 10px;
+      background: #1c2638; color: #f3f6fb;
+    }
+    .player-goal-search input:focus-visible,
+    .player-goal-search button:focus-visible { outline: 2px solid #67d5a4; outline-offset: 2px; }
+    .player-goal-results { display: grid; gap: 8px; }
+    .player-goal-results button { margin: 0; text-align: left; background: #202d42; color: #f3f6fb; }
+    .player-goal-search .search-note { margin: 0; color: #9eacc2; font-size: 0.9rem; }
+
     .container {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -786,8 +798,23 @@
         <option value="competitionScorers-CLI">Copa Libertadores scorers</option>
         <option value="competitionScorers-EL">Europa League scorers</option>
       </optgroup>
-      <option value="loadGoalMatches">Kerim Alajbegović goal matches</option>
     </select>
+    <div class="player-goal-search">
+      <label for="goalPlayerCompetition">Find a player’s goal matches</label>
+      <select id="goalPlayerCompetition" aria-label="Competition to search">
+        <option value="SA">Serie A</option>
+        <option value="PL">Premier League</option>
+        <option value="BL1">Bundesliga</option>
+        <option value="PD">La Liga</option>
+        <option value="FL1">Ligue 1</option>
+        <option value="CL">Champions League</option>
+        <option value="EL">Europa League</option>
+      </select>
+      <input id="goalPlayerQuery" type="search" autocomplete="off" placeholder="Search top scorers by name" aria-label="Player name">
+      <button id="findGoalPlayers" type="button">Search players</button>
+      <p class="search-note">Results come from the selected competition’s top-scorer list.</p>
+      <div id="goalPlayerResults" class="player-goal-results" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="action-group">
@@ -842,20 +869,11 @@
     </select>
   </div>
 
-  <div class="action-group">
-    <label for="trendActions">Trends</label>
-    <select id="trendActions" class="action-select">
-      <option value="" selected>Choose a trends view</option>
-      <option value="loadTrends">Match trends · Dec 6, 2026</option>
-      
-    </select>
-  </div>
 </nav>
 
 <div id="buttonActions" hidden aria-hidden="true">
   <button id="live">Live Matches</button>
   <button id="load">👤 Juventus Matches</button>
-  <button id="loadGoalMatches">Teun Koopmeiners Goal Matches</button>
   <button id="Serie">👤 Serie A Matches</button>
   <button id="loadJuventus">Load Juventus Team Details</button>
   <button id="loadRealMadrid">Load Real Madrid Team Details</button>
@@ -908,7 +926,6 @@
   <button id="loadLaLigaTeams" data-team-competition="PD" data-competition-name="La Liga">Load La Liga Teams</button>
   <button id="loadPremierLeagueTeams" data-team-competition="PL" data-competition-name="Premier League">Load Premier League Teams</button>
   <button id="loadLigue1Teams" data-team-competition="FL1" data-competition-name="Ligue 1">Load Ligue 1 Teams</button>
-  <button id="loadTrends">Load match trends for December 6, 2026</button>
 </div>
 <div id="matches" aria-live="polite"></div>
 
