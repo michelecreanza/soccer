@@ -446,7 +446,7 @@ function loadCompetitionResource(code, resource) {
     });
 }
 
-function renderPersonDetails(person, container) {
+function renderPersonDetails(person, container, selectedClub) {
   container.empty();
   if (!person || !person.id) {
     container.append($("<p></p>").text("No player details were returned."));
@@ -465,11 +465,13 @@ function renderPersonDetails(person, container) {
     parent.append(grid);
   }
 
-  const team = person.currentTeam || {};
+  const currentTeam = person.currentTeam || {};
+  const team = selectedClub || (currentTeam.type === "MEN_NATIONAL" ? {} : currentTeam);
+  const differentCurrentTeam = currentTeam.id && currentTeam.id !== team.id ? currentTeam : null;
   const profile = $("<article class='card scorer-competition player-profile-panel'></article>");
   const header = $("<div class='scorer-competition-heading'></div>");
-  if (team.crest) {
-    header.append($(`<img class='team-profile-crest' alt="">`).attr("src", team.crest));
+  if (team.crest || currentTeam.crest) {
+    header.append($(`<img class='team-profile-crest' alt="">`).attr("src", team.crest || currentTeam.crest));
   }
   const title = $("<div></div>");
   title.append($('<p class="scorer-eyebrow"></p>').text("PLAYER PROFILE"));
@@ -492,7 +494,7 @@ function renderPersonDetails(person, container) {
   if (team.area?.flag) {
     clubHeading.append($(`<img class="match-area-flag" alt="">`).attr("src", team.area.flag));
   }
-  clubHeading.append($('<h3></h3>').text(`Current club: ${team.name || "Not listed"}`));
+  clubHeading.append($('<h3></h3>').text(`Club: ${team.name || "Not listed"}`));
   clubInfo.append(clubHeading);
   addDetails(clubInfo, team, [
     ["id", "Team ID"], ["name", "Name"], ["shortName", "Short name"], ["tla", "TLA"],
@@ -536,6 +538,17 @@ function renderPersonDetails(person, container) {
   competitionSection.append(competitionList);
   clubInfo.append(competitionSection);
   profile.append(clubInfo);
+
+  if (differentCurrentTeam) {
+    const currentTeamInfo = $("<section class='scorer-subsection'></section>");
+    const teamLabel = currentTeam.type === "MEN_NATIONAL" ? "National team" : "Current team";
+    currentTeamInfo.append($('<h3></h3>').text(`${teamLabel}: ${currentTeam.name || "Not listed"}`));
+    addDetails(currentTeamInfo, currentTeam, [
+      ["id", "Team ID"], ["name", "Name"], ["shortName", "Short name"], ["tla", "TLA"],
+      ["website", "Website"]
+    ]);
+    profile.append(currentTeamInfo);
+  }
   container.append(profile);
 }
 
@@ -1106,6 +1119,70 @@ $(document).ready(function () {
       searchPlayers();
     }
   });
+
+  const profileResults = $("#profilePlayerResults");
+  function searchProfilePlayers() {
+    const query = $("#profilePlayerQuery").val().trim().toLocaleLowerCase();
+    const competition = $("#profilePlayerCompetition").val();
+    profileResults.empty();
+    if (query.length < 2) {
+      profileResults.append($("<p class='search-note'></p>").text("Enter at least two letters to search."));
+      return;
+    }
+
+    const searchButton = $("#findProfilePlayers").prop("disabled", true).text("Searching…");
+    $.get(`${apiBase}/competition/${competition}/scorers`)
+      .done(data => {
+        const matches = (data.scorers || []).filter(item =>
+          item.player?.id != null && (item.player.name || "").toLocaleLowerCase().includes(query)
+        );
+        if (!matches.length) {
+          profileResults.append($("<p class='search-note'></p>").text("No matching player found in this competition’s scorer list."));
+          return;
+        }
+
+        matches.forEach(item => {
+          const player = item.player;
+          const clubName = item.team?.name || "Club not listed";
+          const resultButton = $("<button type='button'></button>")
+            .text(`${player.name} · ${clubName}`)
+            .on("click", () => {
+              const container = $("#matches");
+              container.empty().append($("<p></p>").text(`Loading ${player.name}’s profile and club…`));
+              $.get(`${apiBase}/player/${encodeURIComponent(player.id)}`)
+                .done(person => {
+                  if (!item.team?.id) {
+                    renderPersonDetails(person, container, item.team);
+                    return;
+                  }
+                  $.get(`${apiBase}/team/${encodeURIComponent(item.team.id)}`)
+                    .done(club => renderPersonDetails(person, container, club))
+                    .fail(() => renderPersonDetails(person, container, item.team));
+                })
+                .fail(xhr => {
+                  const message = xhr.responseJSON?.message || xhr.responseJSON?.error
+                    || `Could not load ${player.name}’s profile (HTTP ${xhr.status}).`;
+                  container.empty().append($("<p></p>").text(message));
+                });
+            });
+          profileResults.append(resultButton);
+        });
+      })
+      .fail(xhr => {
+        const message = xhr.responseJSON?.message || xhr.responseJSON?.error
+          || `Could not search player profiles (HTTP ${xhr.status}).`;
+        profileResults.append($("<p class='search-note'></p>").text(message));
+      })
+      .always(() => searchButton.prop("disabled", false).text("Search players"));
+  }
+
+  $("#findProfilePlayers").on("click", searchProfilePlayers);
+  $("#profilePlayerQuery").on("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      searchProfilePlayers();
+    }
+  });
 });
 
 $(document).ready(function () {
@@ -1397,25 +1474,6 @@ $(document).ready(function () {
 });
 
 
-
-
-
-
-
-$("#btnPlayer").on("click", function () {
-  const playerId = 272213;
-  const container = $("#matches");
-  container.empty().append("<p>Loading Kerim Alajbegović’s profile…</p>");
-
-  $.get(`https://mccalcio-app.netlify.app/api/player/${playerId}`)
-    .done(function (data) {
-      renderPersonDetails(data, container);
-    })
-    .fail(function (xhr) {
-      const message = xhr.responseJSON?.message || xhr.responseJSON?.error || `Could not load player details (HTTP ${xhr.status}).`;
-      container.empty().append($("<p></p>").text(message));
-    });
-});
 
 
 

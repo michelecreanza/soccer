@@ -834,13 +834,28 @@
         <option value="loadComoProfile">Como squad and profile</option>
         <option value="loadInterProfile">Inter squad and profile</option>
       </optgroup>
-      <option value="btnPlayer">Kerim Alajbegović player profile</option>
       <option value="loadPersonMatches">Kerim Alajbegović Show match history (all)</option>
       <option value="loadSubOutMatches">Kerim Alajbegović Show subbed-off matches (all)</option>
       <option value="loadBuffonMatches">Gianluigi Buffon all matches</option>
       <option value="loadCristianoMatches">Cristiano Ronaldo all matches</option>
       <option value="loadModricMatches">Luka Modrić all matches</option>
     </select>
+    <div class="player-goal-search">
+      <label for="profilePlayerCompetition">Search player profiles</label>
+      <select id="profilePlayerCompetition" aria-label="Competition to search for players">
+        <option value="SA">Serie A</option>
+        <option value="PL">Premier League</option>
+        <option value="BL1">Bundesliga</option>
+        <option value="PD">La Liga</option>
+        <option value="FL1">Ligue 1</option>
+        <option value="CL">Champions League</option>
+        <option value="EL">Europa League</option>
+      </select>
+      <input id="profilePlayerQuery" type="search" autocomplete="off" placeholder="Search players by name" aria-label="Player profile name">
+      <button id="findProfilePlayers" type="button">Search players</button>
+      <p class="search-note">Choose a club competition to find a player and view their club.</p>
+      <div id="profilePlayerResults" class="player-goal-results" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="action-group">
@@ -894,7 +909,6 @@
   <button id="btnWC">🌍 World Cup</button>
   <button id="btnWCStandings">🌍 WC Standings</button>
   <button id="btnWCScorers">🎯 WC Scorers</button>
-  <button id="btnPlayer">Show Ademola Lookman</button>
   <button id="loadPersonMatches">Load Djibril Sow Match History</button>
   <button id="loadSubOutMatches">Load Djibril Sow Subbed-Off Matches</button>
   <button id="loadBuffonMatches" data-finished-person-id="2019">Load Gianluigi Buffon All Matches</button>
