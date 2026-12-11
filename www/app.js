@@ -428,7 +428,7 @@ function loadCompetitionResource(code, resource) {
   const name = competitionNames[code] || code;
   container.empty().append($("<p></p>").text(`Loading ${name} ${resource}…`));
 
-  const endpoint = `https://mccalcio-app.netlify.app/api/competition/${code}/${resource}`;
+  const endpoint = `https://mccalcio.netlify.app/api/competition/${code}/${resource}`;
   $.get(endpoint)
     .done(function (data) {
       if (resource === "matches") {
@@ -897,7 +897,7 @@ $(document).ready(function () {
     const teamName = $(this).data("team-lookup-name");
     container.empty().append($("<p></p>").text(`Loading ${teamName} profile and squad…`));
 
-    $.get("https://mccalcio-app.netlify.app/api/team-lookup", { competition, name: teamName })
+    $.get("https://mccalcio.netlify.app/api/team-lookup", { competition, name: teamName })
       .done(function (team) {
         renderTeamDetails(team, container);
       })
@@ -912,7 +912,7 @@ $(document).ready(function () {
     const container = $("#matches");
     container.empty().append("<p>Loading Kerim Alajbegović’s match history…</p>");
 
-    $.get("https://mccalcio-app.netlify.app/api/person/272213/matches")
+    $.get("https://mccalcio.netlify.app/api/person/272213/matches")
       .done(function (data) {
         renderCompetitionMatches(data, container, `${data.person?.name || "Player"} — match history`);
 
@@ -955,7 +955,7 @@ $(document).ready(function () {
     const requestedName = $(this).text().replace("Load ", "").replace(" All Matches", "");
     container.empty().append($("<p></p>").text(`Loading ${requestedName}’s matches…`));
 
-    $.get(`https://mccalcio-app.netlify.app/api/person/${personId}/all-matches`)
+    $.get(`https://mccalcio.netlify.app/api/person/${personId}/all-matches`)
       .done(function (data) {
         const personName = data.person?.name || requestedName;
         renderCompetitionMatches(data, container, `${personName} — all matches`);
@@ -991,7 +991,7 @@ $(document).ready(function () {
     const container = $("#matches");
     container.empty().append("<p>Loading Kerim Alajbegović’s subbed-off matches…</p>");
 
-    $.get("https://mccalcio-app.netlify.app/api/person/272213/sub-out-matches")
+    $.get("https://mccalcio.netlify.app/api/person/272213/sub-out-matches")
       .done(function (data) {
         renderCompetitionMatches(data, container, `Kerim Alajbegović — substituted-off matches`);
         if (data.person) {
@@ -1029,7 +1029,7 @@ $(document).ready(function () {
     const areaName = $(this).data("area-name");
     container.empty().append($("<p></p>").text(`Loading ${areaName} area…`));
 
-    $.get(`https://mccalcio-app.netlify.app/api/areas/${areaId}`)
+    $.get(`https://mccalcio.netlify.app/api/areas/${areaId}`)
       .done(function (area) {
         container.empty();
 
@@ -1078,7 +1078,7 @@ $(document).ready(function () {
     const container = $("#matches");
     container.empty().append("<p>Loading La Liga standings…</p>");
 
-    $.get("https://mccalcio-app.netlify.app/api/pd-standings")
+    $.get("https://mccalcio.netlify.app/api/pd-standings")
       .done(function (data) {
         container.empty();
 
@@ -1260,7 +1260,7 @@ $(document).ready(function () {
       console.log("CLICKED");
   
       $.ajax({
-        url: "https://mccalcio-app.netlify.app/api/matches",
+        url: "https://mccalcio.netlify.app/api/matches",
         type: "GET"
       })
     
@@ -1284,7 +1284,7 @@ $(document).ready(function () {
       console.log("CLICKED");
   
       $.ajax({
-        url: "https://mccalcio-app.netlify.app/api/sa-matches",
+        url: "https://mccalcio.netlify.app/api/sa-matches",
         type: "GET"
       })
     
@@ -1310,7 +1310,7 @@ $(document).ready(function () {
     console.log("LOAD STANDINGS");
   
     $.ajax({
-      url: "https://mccalcio-app.netlify.app/api/standings",
+      url: "https://mccalcio.netlify.app/api/standings",
       type: "GET"
     })
     .done(function (data) {
@@ -1379,7 +1379,7 @@ $(document).ready(function () {
 
 $(document).ready(function () {
   $("#live").on("click", function () {
-    $.get("https://mccalcio-app.netlify.app/api/live")
+    $.get("https://mccalcio.netlify.app/api/live")
       .done(data => renderCompetitionMatches(data, $("#matches"), "Live matches"));
   });
 });
@@ -1391,7 +1391,7 @@ $(document).ready(function () {
       console.log("CLICKED");
   
       $.ajax({
-      url: "https://mccalcio-app.netlify.app/api/scorers",
+      url: "https://mccalcio.netlify.app/api/scorers",
         type: "GET"
       })
     
@@ -1411,20 +1411,20 @@ $(document).ready(function () {
 
 
 $("#btnCL").on("click", function () {
-  $.get("https://mccalcio-app.netlify.app/api/cl-matches")
+  $.get("https://mccalcio.netlify.app/api/cl-matches")
     .done(data => renderCompetitionMatches(data, $("#matches"), "Champions League matches"));
 });
 
 
 $("#btnWC").on("click", function () {
-  $.get("https://mccalcio-app.netlify.app/api/wc")
+  $.get("https://mccalcio.netlify.app/api/wc")
     .done(data => renderCompetitionMatches(data, $("#matches"), "World Cup matches"));
 });
 
 
 $("#btnWCStandings").on("click", function () {
 
-  $.get("https://mccalcio-app.netlify.app/api/wc-standings", function (data) {
+  $.get("https://mccalcio.netlify.app/api/wc-standings", function (data) {
 
     const container = $("#matches");
     container.empty();
@@ -1497,7 +1497,7 @@ $(document).ready(function () {
     console.log("CLICKED");
 
     $.ajax({
-      url: "https://mccalcio-app.netlify.app/api/cl-scorers",
+      url: "https://mccalcio.netlify.app/api/cl-scorers",
       type: "GET"
     })
   
@@ -1525,7 +1525,7 @@ $(document).ready(function () {
     console.log("CLICKED");
 
     $.ajax({
-      url: "https://mccalcio-app.netlify.app/api/wc-scorers",
+      url: "https://mccalcio.netlify.app/api/wc-scorers",
       type: "GET"
     })
   
@@ -1550,7 +1550,7 @@ $(document).ready(function () {
 
 $("#loadTeam").on("click", function () {
 
-  $.get("https://mccalcio-app.netlify.app/api/team/109", function (data) {
+  $.get("https://mccalcio.netlify.app/api/team/109", function (data) {
 
     const container = $("#matches");
     container.empty();
@@ -1586,7 +1586,7 @@ $("#loadJuventus").on("click", function () {
   const container = $("#matches");
   container.empty().append("<p>Loading Juventus club details…</p>");
 
-  $.get("https://mccalcio-app.netlify.app/api/team/109")
+  $.get("https://mccalcio.netlify.app/api/team/109")
     .done(function (data) {
       renderTeamDetails(data, container);
     })
@@ -1600,7 +1600,7 @@ $("#loadJuventus").on("click", function () {
 
 $("#loadAllTeams").on("click", function () {
 
-  $.get("https://mccalcio-app.netlify.app/api/all-teams", function (data) {
+  $.get("https://mccalcio.netlify.app/api/all-teams", function (data) {
 
     $("#matches").empty();
 
@@ -1644,7 +1644,7 @@ $("button[data-team-competition]").on("click", function () {
   const name = $(this).data("competition-name");
   container.empty().append($("<p></p>").text(`Loading ${name} teams…`));
 
-  const url = code === "BL1" ? "https://mccalcio-app.netlify.app/api/competitions/BL1/teams" : `https://mccalcio-app.netlify.app/api/competition-teams/${code}`;
+  const url = code === "BL1" ? "https://mccalcio.netlify.app/api/competitions/BL1/teams" : `https://mccalcio.netlify.app/api/competition-teams/${code}`;
   $.get(url)
     .done(function (data) {
       renderCompetitionTeams(data, container);
@@ -1662,7 +1662,7 @@ $("#loadRealMadrid").on("click", function () {
   const container = $("#matches");
   container.empty().append("<p>Loading Real Madrid club details…</p>");
 
-  $.get("https://mccalcio-app.netlify.app/api/team/86")
+  $.get("https://mccalcio.netlify.app/api/team/86")
     .done(function (data) {
       renderTeamDetails(data, container);
     })
@@ -1676,7 +1676,7 @@ $("#loadLiverpool").on("click", function () {
   const container = $("#matches");
   container.empty().append("<p>Loading Liverpool club details…</p>");
 
-  $.get("https://mccalcio-app.netlify.app/api/team/64")
+  $.get("https://mccalcio.netlify.app/api/team/64")
     .done(function (data) {
       renderTeamDetails(data, container);
     })
@@ -1690,7 +1690,7 @@ $("#loadItaly").on("click", function () {
   const container = $("#matches");
   container.empty().append($("<p></p>").text("Loading Italy national team and players…"));
 
-  $.get("https://mccalcio-app.netlify.app/api/team/784")
+  $.get("https://mccalcio.netlify.app/api/team/784")
     .done(function (data) {
       renderTeamDetails(data, container);
     })
@@ -1709,7 +1709,7 @@ $("#loadItaly").on("click", function () {
 
 
 $("#btnPL").on("click", function () {
-  $.get("https://mccalcio-app.netlify.app/api/pl-matches")
+  $.get("https://mccalcio.netlify.app/api/pl-matches")
     .done(data => renderCompetitionMatches(data, $("#matches"), "Premier League matches"));
 });
 
@@ -1720,7 +1720,7 @@ $("#btnPL").on("click", function () {
   const container = $("#matches");
   container.empty().append($("<p></p>").text("Loading Europa League matches…"));
 
-  $.get("https://mccalcio-app.netlify.app/api/el-matches")
+  $.get("https://mccalcio.netlify.app/api/el-matches")
     .done(data => renderCompetitionMatches(data, container, "Europa League matches"))
     .fail(function (xhr) {
       const message = xhr.responseJSON?.message || xhr.responseJSON?.error || `Could not load Europa League matches (HTTP ${xhr.status}).`;
@@ -1732,7 +1732,7 @@ $("#btnPL").on("click", function () {
 
 $("#EuropaStandings").on("click", function () {
 
-  $.get("https://mccalcio-app.netlify.app/api/ec-standings", function (data) {
+  $.get("https://mccalcio.netlify.app/api/ec-standings", function (data) {
 
     const container = $("#matches");
     container.empty();
@@ -1800,7 +1800,7 @@ $("#EuropaStandings").on("click", function () {
     console.log("LOAD STANDINGS");
   
     $.ajax({
-      url: "https://mccalcio-app.netlify.app/api/plstandings",
+      url: "https://mccalcio.netlify.app/api/plstandings",
       type: "GET"
     })
     .done(function (data) {
