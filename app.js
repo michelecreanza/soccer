@@ -1136,7 +1136,7 @@ $(document).ready(function () {
 
 
 $(document).ready(function () {
-  const apiBase = "/api";
+  const apiBase = "https://mccalcio.netlify.app/api";
   const results = $("#goalPlayerResults");
 
   function loadPlayerGoalMatches(playerId) {
