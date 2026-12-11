@@ -1061,7 +1061,7 @@ $(document).ready(function () {
 
 
 $(document).ready(function () {
-  const apiBase = "https://mccalcio-app.netlify.app/api";
+  const apiBase = "/api";
   const results = $("#goalPlayerResults");
 
   function loadPlayerGoalMatches(playerId) {
@@ -1077,8 +1077,7 @@ $(document).ready(function () {
   }
 
   function searchPlayers() {
-    const query = $("#goalPlayerQuery").val().trim().toLocaleLowerCase();
-    const competition = $("#goalPlayerCompetition").val();
+    const query = $("#goalPlayerQuery").val().trim();
     results.empty();
     if (query.length < 2) {
       results.append($("<p class='search-note'></p>").text("Enter at least two letters to search."));
@@ -1086,13 +1085,11 @@ $(document).ready(function () {
     }
 
     const searchButton = $("#findGoalPlayers").prop("disabled", true).text("Searching…");
-    $.get(`${apiBase}/competition/${competition}/scorers`)
+    $.get(`${apiBase}/player-search`, { q: query })
       .done(data => {
-        const matches = (data.scorers || []).filter(item =>
-          item.player?.id != null && (item.player.name || "").toLocaleLowerCase().includes(query)
-        );
+        const matches = data.results || [];
         if (!matches.length) {
-          results.append($("<p class='search-note'></p>").text("No matching top scorer found. Try another competition or name."));
+          results.append($("<p class='search-note'></p>").text("No matching player found. Try a first or last name."));
           return;
         }
         matches.forEach(item => {
@@ -1122,8 +1119,7 @@ $(document).ready(function () {
 
   const profileResults = $("#profilePlayerResults");
   function searchProfilePlayers() {
-    const query = $("#profilePlayerQuery").val().trim().toLocaleLowerCase();
-    const competition = $("#profilePlayerCompetition").val();
+    const query = $("#profilePlayerQuery").val().trim();
     profileResults.empty();
     if (query.length < 2) {
       profileResults.append($("<p class='search-note'></p>").text("Enter at least two letters to search."));
@@ -1131,13 +1127,11 @@ $(document).ready(function () {
     }
 
     const searchButton = $("#findProfilePlayers").prop("disabled", true).text("Searching…");
-    $.get(`${apiBase}/competition/${competition}/scorers`)
+    $.get(`${apiBase}/player-search`, { q: query })
       .done(data => {
-        const matches = (data.scorers || []).filter(item =>
-          item.player?.id != null && (item.player.name || "").toLocaleLowerCase().includes(query)
-        );
+        const matches = data.results || [];
         if (!matches.length) {
-          profileResults.append($("<p class='search-note'></p>").text("No matching player found in this competition’s scorer list."));
+          profileResults.append($("<p class='search-note'></p>").text("No matching player found. Try a first or last name."));
           return;
         }
 

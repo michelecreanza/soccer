@@ -800,19 +800,10 @@
       </optgroup>
     </select>
     <div class="player-goal-search">
-      <label for="goalPlayerCompetition">Find a player’s goal matches</label>
-      <select id="goalPlayerCompetition" aria-label="Competition to search">
-        <option value="SA">Serie A</option>
-        <option value="PL">Premier League</option>
-        <option value="BL1">Bundesliga</option>
-        <option value="PD">La Liga</option>
-        <option value="FL1">Ligue 1</option>
-        <option value="CL">Champions League</option>
-        <option value="EL">Europa League</option>
-      </select>
-      <input id="goalPlayerQuery" type="search" autocomplete="off" placeholder="Search top scorers by name" aria-label="Player name">
+      <label for="goalPlayerQuery">Find a player’s goal matches</label>
+      <input id="goalPlayerQuery" type="search" autocomplete="off" placeholder="Search by first or last name" aria-label="Player name">
       <button id="findGoalPlayers" type="button">Search players</button>
-      <p class="search-note">Results come from the selected competition’s top-scorer list.</p>
+      <p class="search-note">Searches player squads across all supported leagues.</p>
       <div id="goalPlayerResults" class="player-goal-results" aria-live="polite"></div>
     </div>
   </div>
@@ -841,19 +832,10 @@
       <option value="loadModricMatches">Luka Modrić all matches</option>
     </select>
     <div class="player-goal-search">
-      <label for="profilePlayerCompetition">Search player profiles</label>
-      <select id="profilePlayerCompetition" aria-label="Competition to search for players">
-        <option value="SA">Serie A</option>
-        <option value="PL">Premier League</option>
-        <option value="BL1">Bundesliga</option>
-        <option value="PD">La Liga</option>
-        <option value="FL1">Ligue 1</option>
-        <option value="CL">Champions League</option>
-        <option value="EL">Europa League</option>
-      </select>
-      <input id="profilePlayerQuery" type="search" autocomplete="off" placeholder="Search players by name" aria-label="Player profile name">
+      <label for="profilePlayerQuery">Search player profiles</label>
+      <input id="profilePlayerQuery" type="search" autocomplete="off" placeholder="Search by first or last name" aria-label="Player profile name">
       <button id="findProfilePlayers" type="button">Search players</button>
-      <p class="search-note">Choose a club competition to find a player and view their club.</p>
+      <p class="search-note">Searches player squads across all supported leagues.</p>
       <div id="profilePlayerResults" class="player-goal-results" aria-live="polite"></div>
     </div>
   </div>

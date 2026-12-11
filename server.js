@@ -9,6 +9,58 @@ app.use(cors());
 
 const API_PAGE_SIZE = 500;
 const PERSON_MATCH_PAGE_SIZE = 100;
+const PLAYER_SEARCH_COMPETITIONS = ["SA", "PL", "BL1", "PD", "FL1", "CL"];
+const PLAYER_SEARCH_CACHE_TTL_MS = 15 * 60 * 1000;
+let playerSearchCache = null;
+let playerSearchPromise = null;
+
+async function loadPlayerSearchIndex() {
+  if (playerSearchCache && Date.now() - playerSearchCache.createdAt < PLAYER_SEARCH_CACHE_TTL_MS) {
+    return playerSearchCache.players;
+  }
+
+  if (!playerSearchPromise) {
+    playerSearchPromise = Promise.all(PLAYER_SEARCH_COMPETITIONS.map(async competition => {
+      const result = await fetchAllPages(
+        `https://api.football-data.org/v4/competitions/${competition}/teams`,
+        "teams"
+      );
+      if (result.status !== 200) {
+        throw Object.assign(new Error(`Player search failed for ${competition}.`), {
+          status: result.status,
+          data: result.data
+        });
+      }
+      return result.data.teams || [];
+    })).then(responses => {
+      const playersById = new Map();
+      responses.flat().forEach(team => {
+        (team.squad || []).forEach(player => {
+          if (player.id != null && !playersById.has(player.id)) {
+            playersById.set(player.id, {
+              player,
+              team: {
+                id: team.id,
+                name: team.name,
+                shortName: team.shortName,
+                crest: team.crest
+              }
+            });
+          }
+        });
+      });
+      playerSearchCache = {
+        createdAt: Date.now(),
+        players: [...playersById.values()]
+      };
+      return playerSearchCache.players;
+    }).finally(() => {
+      playerSearchPromise = null;
+    });
+  }
+
+  return playerSearchPromise;
+}
 
 async function fetchAllPages(endpoint, collectionName, pageSize = API_PAGE_SIZE) {
   let offset = 0;
@@ -297,6 +349,46 @@ app.get("/api/person/:personId/goal-matches", async (req, res) => {
     res.status(result.status).json(result.data);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/player-search", async (req, res) => {
+  const query = String(req.query.q || "").trim();
+  if (query.length < 2 || query.length > 100) {
+    return res.status(400).json({ error: "Enter 2 to 100 characters to search." });
+  }
+
+  const normalize = value => String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  const term = normalize(query);
+
+  try {
+    const players = await loadPlayerSearchIndex();
+    const results = players.filter(({ player }) => [
+      player.name,
+      player.firstName,
+      player.lastName,
+      [player.firstName, player.lastName].filter(Boolean).join(" ")
+    ].map(normalize).some(name => name.includes(term)));
+
+    res.json({ results });
+  } catch (err) {
+    if (err.status === 429) {
+      return res.status(429).json({
+        error: "Player search is temporarily unavailable because the API request limit was reached. Please try again in a minute."
+      });
+    }
+    if (err.status === 403) {
+      return res.status(403).json({
+        error: "All-league player search requires a football-data.org plan that includes team squad data."
+      });
+    }
+    if (err.status) return res.status(err.status).json(err.data);
+    res.status(502).json({ error: "Could not search player profiles.", message: err.message });
   }
 });
 
