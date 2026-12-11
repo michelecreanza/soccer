@@ -795,6 +795,81 @@ function renderTrends(data, container) {
 }
 
 $(document).ready(function () {
+  const competitionEmblems = {
+    SA: "https://crests.football-data.org/SA.png",
+    PL: "https://crests.football-data.org/PL.png",
+    BL1: "https://crests.football-data.org/BL1.png",
+    PD: "https://crests.football-data.org/PD.png",
+    FL1: "https://crests.football-data.org/FL1.png",
+    BSA: "https://crests.football-data.org/bsa.png",
+    DED: "https://crests.football-data.org/ED.png",
+    ELC: "https://crests.football-data.org/ELC.png",
+    PPL: "https://crests.football-data.org/PPL.png",
+    CL: "https://crests.football-data.org/CL.png",
+    EL: "https://crests.football-data.org/EL.png",
+    WC: "https://crests.football-data.org/wm26.png",
+    EC: "https://crests.football-data.org/ec.png",
+    CLI: "https://crests.football-data.org/CLI.svg"
+  };
+
+  $(".custom-competition-select").each(function () {
+    const container = $(this);
+    const select = document.getElementById(container.data("custom-select"));
+    const trigger = $("<button type='button' class='custom-select-trigger' aria-haspopup='listbox' aria-expanded='false'></button>");
+    const menu = $("<div class='custom-select-menu' role='listbox' hidden></div>");
+    const placeholder = select.options[0].text;
+
+    trigger.text(placeholder);
+    container.append(trigger, menu);
+
+    [...select.children].forEach(child => {
+      if (child.tagName === "OPTGROUP") {
+        menu.append($("<div class='custom-select-group'></div>").text(child.label));
+        [...child.children].forEach(option => addOption(option));
+      } else {
+        addOption(child);
+      }
+    });
+
+    function addOption(option) {
+      const code = option.dataset.emblem || option.value.match(/-(SA|PL|BL1|PD|FL1|BSA|DED|ELC|PPL|CL|EL|WC|EC|CLI)$/)?.[1];
+      const item = $("<button type='button' class='custom-select-option' role='option'></button>")
+        .attr("data-value", option.value);
+      if (code) {
+        item.append($("<img alt=''>").attr("src", competitionEmblems[code]));
+      } else if (option.value.startsWith("btn") || option.value.startsWith("load")) {
+        item.append($("<span class='custom-select-icon' aria-hidden='true'></span>").text(option.value.startsWith("btn") ? "🌍" : "⚽"));
+      }
+      item.append($("<span></span>").text(option.text));
+      item.on("click", () => {
+        select.value = option.value;
+        $(select).trigger("change");
+        closeMenu();
+      });
+      menu.append(item);
+    }
+
+    function closeMenu() {
+      menu.prop("hidden", true);
+      trigger.attr("aria-expanded", "false");
+      trigger.text(placeholder);
+    }
+
+    trigger.on("click", () => {
+      const open = trigger.attr("aria-expanded") === "true";
+      $(".custom-select-menu").prop("hidden", true);
+      $(".custom-select-trigger").attr("aria-expanded", "false");
+      if (!open) {
+        menu.prop("hidden", false);
+        trigger.attr("aria-expanded", "true");
+      }
+    });
+
+    $(document).on("click", event => {
+      if (!container.is(event.target) && !container.has(event.target).length) closeMenu();
+    });
+  });
+
   $(".action-select").on("change", function () {
     const resourceAction = this.value.match(/^competition(Matches|Standings|Scorers)-([A-Z]+)$/);
     if (resourceAction) {
